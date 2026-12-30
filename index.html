@@ -1,4 +1,4 @@
-<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>斗鱼大陆 · 万潮群岛</title>
+<!doctype html><html lang=zh><meta charset=utf-8><link rel="preload" as="image" href="map.jpg"><meta name=viewport content="width=device-width,initial-scale=1"><title>斗鱼大陆 · 万潮群岛</title>
 <link rel="stylesheet" href="life.css"><style>
 *{box-sizing:border-box}body{margin:0;background:#052538;color:white;font: bold min(1.55vw,2.75vh) "Microsoft YaHei",sans-serif;display:grid;place-items:center;height:100dvh;overflow:hidden}main{width:min(100vw,177.78dvh);aspect-ratio:16/9;position:relative;background:url(map.jpg) center/cover;overflow:hidden}header,footer{position:absolute;width:100%;display:flex;align-items:center;gap:.7em;padding:.8em 1.3em;background:linear-gradient(#002a48d9,transparent)}footer{bottom:0;background:linear-gradient(transparent,#002443ed);justify-content:center;padding-top:2em}strong{font-size:1.7em;font-style:italic;text-shadow:0 3px #073458;letter-spacing:.1em}button,span{font:inherit;color:white;background:#093653ef;border:.12em solid #bdeeff;border-radius:2em;padding:.47em 1em;box-shadow:0 .17em #03233e;cursor:pointer;touch-action:manipulation}button:hover{filter:brightness(1.23);border-color:white}button:active{scale:.97}button:disabled{opacity:.55;cursor:default}.gold,footer button:last-child{background:linear-gradient(#ffeb86,#ffac35);color:#542909;border-color:#fff2bf}.pin{position:absolute;transform:translate(-50%,-50%);font-size:.91em;padding:.42em .85em}.pin:after{content:"";position:absolute;top:100%;left:44%;border:.55em solid transparent;border-top-color:#fff}section{position:absolute;inset:0;background:#04294495;display:grid;place-items:center;backdrop-filter:blur(4px)}article{width:78%;max-height:89%;overflow:auto;background:linear-gradient(145deg,#125577,#092b4c);border:.18em solid #91dfee;border-radius:1.3em;padding:1.25em;text-align:center;box-shadow:0 1em 4em #042036}h2{margin:0 0 .65em;color:#ffdf81}p{line-height:1.55;color:#c2edff;margin:.7em}article button{margin:.26em}.row{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #ffffff33;padding:.35em}b{color:#ffdb71}canvas{display:block;width:100%;border-radius:1em;touch-action:none}aside{display:none}svg{width:6em;vertical-align:middle}progress{accent-color:#61e7bd;width:13em}@media(orientation:portrait){main{display:none}aside{display:block;font-size:4vw;text-align:center}}
 
@@ -11,11 +11,7 @@ footer button{padding:.65em 1.15em}
 .tank svg{width:7em;filter:drop-shadow(0 .5em .3em #00344a)}
 @keyframes swim{from{left:82%}to{left:0}}
 .pin{z-index:1}section{z-index:3}footer{z-index:2}
-@media(orientation:portrait){
- body.rotate{display:block;font-size:min(1.55dvh,2.75vw)}
- body.rotate aside{display:none}
- body.rotate main{display:block;width:min(100dvh,177.78vw);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(90deg)}
- }body{height:100vh;height:100dvh} </style><main id="game"></main><aside>↻ 请横屏游玩《斗鱼大陆》<br><br><button onclick="document.body.classList.add('rotate');wide()">进入横屏</button></aside>
+</style><link rel="stylesheet" href="tide.css"><main id="game"></main>
 <script>
 async function wide(){try{await document.documentElement.requestFullscreen();await screen.orientation.lock('landscape')}catch{}}
 const zones=['青溪河','镜湖','云泽湿地','雪山温泉','冰川钓洞','熔岩口','远海','深海','古龙秘境','仙境','实验池','绿洲湖'],pos=[[45,58],[56,43],[71,32],[37,32],[13,20],[88,22],[65,80],[90,75],[16,72],[57,16],[76,52],[24,84]],species=['亚洲 · 鲤鱼 白鲟','北美洲 · 大口黑鲈 匙吻鲟','南美洲 · 食人鱼 巨骨舌鱼','欧洲 · 褐鳟 白斑狗鱼','南极洲 · 冰鱼 南极犬牙鱼','火山 · 火鳍鲷 熔甲鲶','大洋洲 · 澳洲鲑 蓝鳍金枪鱼','深海 · 灯笼鱼 月冕鮟鱇','秘境 · 岩龙 古龙王','天穹 · 云鲲 星河鲲','工坊 · 铜鳍 零号机','非洲 · 尼罗罗非鱼 尼罗鲈'],gear=['鱼竿','鱼钩','鱼线','浮漂','鱼箱','船','潜艇'],cost=[20,10,12,8,60,95,160],tier=[1,1,1,2,2,3,2,0,3,3,3,1],skills=['回春','裂浪','冰封','雷击'],key='douyu01'
@@ -28,16 +24,16 @@ resetSeason(season)
 let days=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),q*3,1))/86400000)
 s.weather=(s.week?Math.min(3,Math.floor((d.getDate()-1)/7)):Math.floor(days/3)%4)
 save()
-game.innerHTML='<header><strong>斗鱼大陆</strong> 万潮群岛 <div></div>'+btn(names[world.id],'captains()')+btn(sky[weather()],'forecast()')+' <div style="flex:1"></div>'+btn(season+' · '+'春夏秋冬'[s.weather]+' ⚙','settings()')+'<span>🪙 '+s.money+'</span>'+btn('⛶','wide()')+'</header>'+zones.map((x,i)=>'<button style="left:'+pos[i][0]+'%;top:'+pos[i][1]+'%" class="pin '+(i===0?'gold':'')+'" onclick="spot('+i+')">'+(i>=8&&i<=10?'✦ ':i===7?'⚓ ':'')+x+'</button>').join('')+'<footer>'+btn('指南','guide()')+btn('图鉴','atlas()')+btn('商店与集市','market()')+btn('鱼箱 · '+s.bag.length,'box()')+btn('水族馆','tank()')+btn('格斗之路  '+s.wins.slice(0,6).filter(x=>x===2).length+'/6','league()')+'</footer>'
+game.innerHTML='<header><strong>斗鱼大陆</strong> 万潮群岛 <div></div>'+btn(names[world.id],'captains()')+btn(sky[weather()],'forecast()')+' <div style="flex:1"></div>'+btn(season+' · '+'春夏秋冬'[s.weather]+' ⚙','settings()')+'<span>🪙 '+s.money+'</span>'+btn('⛶','wide()')+'</header>'+zones.map(pin).join('')+'<footer>'+btn('航海志','journal()')+btn('图鉴','atlas()')+btn('商店与集市','market()')+btn('鱼箱 · '+s.bag.length,'box()')+btn('水族馆','tank()')+btn('格斗之路  '+s.wins.slice(0,6).filter(x=>x===2).length+'/6','league()')+'</footer>'
 }
 function panel(title,body){home();for(const el of game.children)el.inert=true;game.insertAdjacentHTML('beforeend','<section><article><button style="float:right" onclick="home()">×</button><h2>'+title+'</h2>'+body+'</article></section>')}
 function settings(){panel('赛季设置','<p>每个自然季度重置赛事与徽章，保留鱼箱和物资。<br>钓点按春夏秋冬依次获得史诗概率加成。<br>每月轮换时，第 22 日起为冬季。</p>'+btn('每三天换季','s.week=false;settings()',!s.week?'gold':'')+btn('每月按周换季','s.week=true;settings()',s.week?'gold':''))}
 function guide(){panel('第一条伙伴鱼','<p>点击顶部船长名可切换存档，点天气可休息。<br>① 点钓点可免费四季观景。抛竿后等咬钩，光标进入绿区时收竿。<br>② 鱼箱 → 管理可编队、进化、展示或出售。渔获自动获得金币与原料。制作饲料，在鱼箱喂养、出战。<br>③ 留意对手蓄力，防守后反击。集齐六枚徽章，挑战全国赛。<br>④ 升级整套钓具探索外岛。潜艇机械臂需要预判鱼的游向。</p>'+btn('去青溪河','spot(0)','gold'))}
 function shop(){panel('渔具商店 · 🪙 '+s.money,gear.map((x,i)=>{let n=s.g[i],p=i<4?cost[i]*(n<3?n+1:1):cost[i];return '<div class=row>'+x+'　'+(i<4?'Lv.'+n+' · 剩 '+s.uses[i]+' 次':n?'已拥有':'未购买')+'<div>'+(i<4&&s.uses[i]<12?btn('补满 '+cost[i],'buy('+i+',true)'):'')+(i>=4&&n?'':btn((i<4?n<3?'升级 ':'补满 ':'购买 ')+p,'buy('+i+',false)','gold'))+'</div></div>'}).join('')+btn('返回钓点','spot('+z+')'))}
 function buy(i,refill){let up=i<4&&!refill&&s.g[i]<3,p=cost[i]*(up?s.g[i]+1:1);if(s.money<p)return panel('金币不足','<p>青溪河可免费借用基础钓具赚取金币。</p>'+btn('前往','spot(0)'));s.money-=p;if(up||i>=4)s.g[i]++;if(i<4)s.uses[i]=Math.max(12,s.uses[i]);shop()}
-function spot(i){z=i;home();let need=i===7&&!s.g[6]?'需购买潜艇':i===6&&!s.g[5]?'需购买船':s.bag.length>=(s.g[4]?40:4)?'鱼箱已满，请扩容或放流':i!==0&&tier[i]&&(Math.min(...s.g.slice(0,4))<tier[i]||Math.min(...s.uses)<1)?'需全套 Lv.'+tier[i]+' 钓具且有剩余次数':''
+function spot(i){z=i;home();if(gate(i))return locked(i);let need=i===7&&!s.g[6]?'需购买潜艇':i===6&&!s.g[5]?'需购买船':s.bag.length>=(s.g[4]?40:4)?'鱼箱已满，请扩容或放流':i!==0&&tier[i]&&(Math.min(...s.g.slice(0,4))<tier[i]||Math.min(...s.uses)<1)?'需全套 Lv.'+tier[i]+' 钓具且有剩余次数':''
 panel(zones[i],'<div class=lakecard style="background-image:url(shore'+(i>>2)+'.jpg);background-position:'+(i%2*100)+'% '+(i%4>1?100:0)+'%">'+btn('四季观景','waterside(true)')+'</div><b>'+'春夏秋冬'[s.weather]+'季 · '+sky[weather()]+(bonus[weather()].includes(i)?' · 传说概率提升':'')+'</b>'+'<p>'+roster[i].join('　')+'<br>'+habitats[i]+'</p><p>'+(i===7?'潜艇捕捞 · 点击鱼前方预判位置': '钓具等级 '+tier[i]+'　·　'+(i>=8&&i<=10?'特殊鱼无法喂养':'每次成功获得饲料原料'))+'</p>'+(i===0?btn(s.rock?'✓ 清晨岩边':'前往清晨岩边','s.rock=!s.rock;spot(0)'):'')+(i===7?btn(s.moon?'✓ 满月':'等待满月','s.moon=!s.moon;spot(7)'):'')+'<p>'+(need||(i%4===s.weather?(i>=8&&i<=10?'特殊种水域':'当季水域 · 史诗概率提升'):''))+'</p>'+btn(need?(need.startsWith('鱼箱')?'整理鱼箱':'前往商店'):i===7?'乘潜艇下潜':'抛竿',need?(need.startsWith('鱼箱')?'box()':'shop()'):'play()','gold'))}
-function play(){waterside()}
+function play(){if(gate(z))return locked(z);waterside()}
 function rollCatch(target){let favored=bonus[weather()].includes(z)
 let special=z>=8&&z<=10||z===0&&s.rock||z===7&&s.moon,r=z>=8&&z<=10?Math.random()<(.7+(favored?.12:0))?2:0:Math.random()<((special?.35:.04)+(favored?.12:0))?2:Math.random()<(z%4===s.weather?.42:.24)?1:0,f={z,r,name:z===0&&s.rock&&r===2?'晨光锦鲤':z===7&&(!s.moon||r===0)?'灯笼鱼':species[z].split(' ').at(r? -1:-2),lv:z>=8&&z<=10?7:1,xp:0}
 if(target)f.name=target
@@ -47,11 +43,11 @@ else if(newLife[z].length&&f.name!=='晨光锦鲤'){
 }
 return f}
 function result(ok,target,prize){let f=ok?(prize||rollCatch(target)):null;s.day++;if(!ok)return panel('鱼游走了','<p>'+(z===7?'试着瞄准鱼头前方约一个鱼身。':'等光标进入绿区再收竿。')+'</p>'+btn('再试一次','spot('+z+')'))
-let r=f.r,money=28+z*4+r*20
+let r=f.r,first=!s.dex[f.name],money=pay(z)+r*20+(first?12:0)
 initFish(f);register(s,f);if(s.team.length<3)s.team.push(f.id);s.bag.push(f);s.money+=money;s.mat+=2+r
-panel('捕获成功',fish(f)+'<h2>'+desc(f)+'</h2><p>金币 +'+money+'　原料 +'+(2+r)+'</p>'+btn('继续捕捞','spot('+z+')')+btn('管理伙伴','manage(s.bag.length-1)','gold'))}
+panel('捕获成功',fish(f)+'<h2>'+desc(f)+'</h2><p>金币 +'+money+(first?'（含首次发现 +12）':'')+'　原料 +'+(2+r)+'</p>'+btn('继续捕捞','spot('+z+')')+btn('管理伙伴','manage(s.bag.length-1)','gold'))}
 function craft(i=-1){let f=s.bag[i];panel('饲料工坊 · 原料 '+s.mat,'<p>'+(f?desc(f)+'　经验 '+f.xp+'/10':'从鱼箱选择伙伴进行喂养')+'</p>'+[5,13,28].map((n,j)=>'<div class=row>'+['基础','精制','特级'][j]+'饲料 × '+s.feed[j]+'　经验 +'+n+'<div>'+(s.mat>=2**j?btn('制作 · '+2**j+' 原料','s.mat-='+2**j+';s.feed['+j+']++;craft('+i+')'):'原料不足')+(f&&s.feed[j]?btn('喂养','feed('+i+','+j+','+n+')','gold'):'')+'</div></div>').join('')+(f?btn('返回伙伴','manage('+i+')'):'')+btn('鱼箱','box()'))}
 function feed(i,j,n){let f=s.bag[i];s.feed[j]--;f.xp+=n;f.lv+=Math.floor(f.xp/10);f.xp%=10;craft(i)}
-</script><script src="shore.js"></script><script src="life.js"></script><script src="fx.js"></script><script src="battle.js"></script><script>home()</script></html>
+</script><script src="shore.js"></script><script src="life.js"></script><script src="fx.js"></script><script src="battle.js"></script><script src="tide.js"></script><script>home();opening()</script></html>
 
 

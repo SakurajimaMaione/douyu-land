@@ -25,7 +25,7 @@ function waterside(view=false,se=s.weather,w=weather()){
  if(arm)return
  let b=canvas.getBoundingClientRect()
  let u=(e.clientX-b.left)/b.width,v=(e.clientY-b.top)/b.height
- if(document.body.classList.contains('rotate')&&matchMedia('(orientation:portrait)').matches)[u,v]=[v,1-u]
+ if(matchMedia('(orientation:portrait)').matches)[u,v]=[v,1-u]
  arm={x:u*900,y:(v*630-65)/1.46,t}
  }
  function ellipse(x,y,a,b,color,angle=0,outline=false){
