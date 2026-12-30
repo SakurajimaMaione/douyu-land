@@ -32,3 +32,7 @@ article>button:first-child{border-radius:50%;padding:.3em;width:2.2em;height:2.2
 @keyframes titleIn{from{opacity:0;letter-spacing:.24em;transform:translateY(.3em)}}
 @keyframes fade{from{opacity:1}to{opacity:0}}
 @media(prefers-reduced-motion:reduce){.mist:after,.mist:before,article{animation:none}}
+.mist:before{opacity:.35}
+.mist:after{opacity:.69}
+.mist{font-weight:800;text-shadow:0 0 3px white,0 1px 5px white}
+.prologue{overflow:hidden}
