@@ -1,0 +1,32 @@
+.sprite{display:inline-block;position:relative;font-size:5em;vertical-align:middle;filter:drop-shadow(0 .04em .04em #00192788)}
+.sprite i{position:absolute;background-repeat:no-repeat}
+article> .sprite{font-size:11em}
+.portrait{border:0;box-shadow:none;background:#03264266;border-radius:.9em;padding:.3em;font-size:.84em;width:7.4em}
+.portrait:hover{background:#2586a4}
+.portrait .sprite{font-size:6em}
+.compare{display:flex;justify-content:center;align-items:center;gap:2em;background:radial-gradient(ellipse,#208eab,#052446);border-radius:1em;padding:.4em}
+.compare .sprite{font-size:12em}.compare b{font-size:2em}
+.evolved .sprite{animation:reveal .85s ease-out}
+@keyframes reveal{0%{filter:brightness(5) drop-shadow(0 0 .3em gold);transform:scale(.65)}100%{filter:brightness(1)}}
+.tank .sprite{font-size:5.2em}.tank div{line-height:1}
+.arena{position:relative;overflow:hidden;border-radius:.85em;background:radial-gradient(ellipse at 50% -15%,#abfffaaa,transparent 63%),repeating-linear-gradient(112deg,#ffffff09 0 3%,transparent 4% 11%),linear-gradient(#1086aa,#07365b 70%,#062036);height:13em;isolation:isolate}
+.arena:before,.arena:after{content:"";position:absolute;bottom:5%;width:33%;height:13%;border:2px solid #96fbff8c;box-shadow:inset 0 0 1em #78faff66,0 0 .6em #0cf6;border-radius:50%;left:6%}
+.arena:after{left:61%}
+.actor{position:absolute;width:35%;top:0;height:100%;z-index:1;display:grid;place-items:center}
+.actor .sprite{font-size:11.4em;animation:bob 3s ease-in-out infinite alternate}
+.ally{left:5%}.rival{right:5%}.ally .sprite i{transform:scaleX(-1)}.rival .sprite{animation-delay:-1.5s}
+@keyframes bob{from{translate:0 -.045em}to{translate:0 .045em}}
+.arena canvas{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.hud{display:flex;justify-content:space-between;align-items:center;margin-bottom:.4em;font-size:.94em}
+.hud progress{height:.75em;width:13em}.hud>div{width:43%}
+.hud b{font-size:1.35em}.arena+p{margin:.3em;font-size:.9em}
+article:has(.arena){padding:.75em;max-height:97%;width:88%}article:has(.arena) h2{margin:.1em;font-size:1.2em}
+article:has(.arena) button{font-size:.9em}
+
+#lake{width:100%;height:100%;border-radius:0}
+.skybar,#castbar{position:absolute;display:flex;align-items:center;gap:1em;justify-content:center;left:50%;transform:translateX(-50%);white-space:nowrap}
+.skybar{top:3%;width:94%;justify-content:space-between}
+.skybar b,#castbar{background:#042035dc;border:1px solid #a8e7ff99;border-radius:2em;padding:.55em 1em;color:white}
+#castbar{bottom:3%;min-height:3em}
+#castbar canvas{width:25em}
+.lakecard{height:10em;border-radius:1em;background-size:200% 200%;display:flex;align-items:flex-end;justify-content:center}
