@@ -200,6 +200,6 @@ function collectQuest(){
 }
 
 function arrival(f){
- return f.r?'<div class="reveal '+(f.r===2?'rareGold':'')+'"><span>'+(f.r===2?'传 说 降 临':'史 诗 现 身')+'</span>'+fish(f)+'</div>':fish(f)
+ return f.r?'<div class="reveal '+(f.r===2?'rareGold':'')+'"><span>'+(f.r===2?'传 说 降 临':'史 诗 现 身')+'</span>'+liveFish(f)+'</div>':liveFish(f)
 }
 

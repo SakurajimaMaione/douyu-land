@@ -11,11 +11,11 @@ footer button{padding:.65em 1.15em}
 .tank svg{width:7em;filter:drop-shadow(0 .5em .3em #00344a)}
 @keyframes swim{from{left:82%}to{left:0}}
 .pin{z-index:1}section{z-index:3}footer{z-index:2}
-</style><link rel="stylesheet" href="tide.css?v=pool12"><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="cloudEdge" x="-30%" y="-40%" width="160%" height="180%" color-interpolation-filters="sRGB"><feTurbulence baseFrequency=".021 .031" numOctaves="4" seed="21" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="65" xChannelSelector="R" yChannelSelector="G"/></filter></svg><main id="game" class="boot"></main>
+</style><link rel="stylesheet" href="tide.css?v=reef15"><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="cloudEdge" x="-30%" y="-40%" width="160%" height="180%" color-interpolation-filters="sRGB"><feTurbulence baseFrequency=".021 .031" numOctaves="4" seed="21" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="65" xChannelSelector="R" yChannelSelector="G"/></filter></svg><main id="game" class="boot"></main>
 <script>
 async function wide(){try{await document.documentElement.requestFullscreen();await screen.orientation.lock('landscape')}catch{}}
 const zones=['青溪河','镜湖','云泽湿地','雪山温泉','冰川钓洞','熔岩口','远海','深海','古龙秘境','仙境','实验池','绿洲湖'],pos=[[45,58],[56,43],[71,32],[37,32],[13,20],[88,22],[65,80],[90,75],[16,72],[57,16],[76,52],[24,84]],species=['亚洲 · 鲤鱼 白鲟','北美洲 · 大口黑鲈 匙吻鲟','南美洲 · 食人鱼 巨骨舌鱼','欧洲 · 褐鳟 白斑狗鱼','南极洲 · 冰鱼 南极犬牙鱼','火山 · 火鳍鲷 熔甲鲶','大洋洲 · 澳洲鲑 蓝鳍金枪鱼','深海 · 灯笼鱼 月冕鮟鱇','秘境 · 岩龙 古龙王','天穹 · 云鲲 星河鲲','工坊 · 铜鳍 零号机','非洲 · 尼罗罗非鱼 尼罗鲈'],gear=['鱼竿','鱼钩','鱼线','浮漂','鱼箱','船','潜艇'],cost=[20,10,12,8,60,95,160],tier=[1,1,1,2,2,3,2,0,3,3,3,1],skills=['回春','裂浪','冰封','雷击'],key='douyu01'
-</script><script src="harbor.js?v=pool12"></script><script>
+</script><script src="harbor.js?v=reef15"></script><script>
 function btn(t,a,c=''){return '<button class="'+c+'" onclick="'+a+'">'+t+'</button>'}
 function home(){
 game.classList?.remove("boot")
@@ -45,7 +45,7 @@ else if(newLife[z].length&&f.name!=='晨光锦鲤'){
 return f}
 function craft(i=-1){let f=s.bag[i];panel('饲料工坊 · 原料 '+s.mat,'<p>'+(f?desc(f)+'　经验 '+f.xp+'/10':'从鱼箱选择伙伴进行喂养')+'</p>'+[5,13,28].map((n,j)=>'<div class=row>'+['基础','精制','特级'][j]+'饲料 × '+s.feed[j]+'　经验 +'+n+'<div>'+(s.mat>=2**j?btn('制作 · '+2**j+' 原料','s.mat-='+2**j+';s.feed['+j+']++;craft('+i+')'):'原料不足')+(f&&s.feed[j]?btn('喂养','feed('+i+','+j+','+n+')','gold'):'')+'</div></div>').join('')+(f?btn('返回伙伴','manage('+i+')'):'')+btn('鱼箱','box()'))}
 function feed(i,j,n){let f=s.bag[i];s.feed[j]--;f.xp+=n;f.lv+=Math.floor(f.xp/10);f.xp%=10;craft(i)}
-</script><script src="episodes.js?v=pool12"></script><script src="shore.js?v=pool12"></script><script src="life.js?v=pool12"></script><script src="fx.js?v=pool12"></script><script src="battle.js?v=pool12"></script><script src="tide.js?v=pool12"></script><script>
+</script><script type="text/javascript" src="three.min.js"></script><script src="aqua.js?v=reef15"></script><script src="episodes.js?v=reef15"></script><script src="shore.js?v=reef15"></script><script src="life.js?v=reef15"></script><script src="fx.js?v=reef15"></script><script src="battle.js?v=reef15"></script><script src="tide.js?v=reef15"></script><script>
 for(const event of ['gesturestart','gesturechange','gestureend','touchstart','touchmove','wheel','dblclick','keydown']){
  window.addEventListener(event,e=>{
    const modifier=e.ctrlKey||e.metaKey

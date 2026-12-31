@@ -48,7 +48,9 @@ function deepDraw(g,school,t,hit,u,v){
  school.forEach((f,i)=>{
  let x=i===hit?u:swimX(f,i,t),y=i===hit?v:f.y,id=art[f.name],box=rect(id)
  g.save();g.translate(x,y);g.scale(f.v>0?-1:1,1)
- let img=sheets[id>>4];if(img.complete&&img.naturalWidth)g.drawImage(img,...box,-37,-37,74,74)
+ let img=sheets[id>>4],m=typeof aqua!=='undefined'&&aqua?.render(f,t+i,.3*Math.sin(t+i))
+ if(m)g.drawImage(m.image,-42,-42,84,84)
+ else if(img.complete&&img.naturalWidth)g.drawImage(img,...box,-37,-37,74,74)
  g.restore()
  })
 }

@@ -219,3 +219,19 @@ html,body,#game{touch-action:pan-x pan-y;overscroll-behavior:none;-webkit-text-s
 .victory .bout{top:35%;font-size:2.6em}
 .outcome{margin-top:9em;font-size:1.18em}
 @media(prefers-reduced-motion:reduce){.duel .dive{animation-duration:.01s}.dive:after,.dive:before{animation:none}}
+
+.living{display:inline-grid;place-items:center;position:relative;vertical-align:middle;line-height:1}
+.live3d{display:none}
+.rendered>.sprite{visibility:hidden}
+.living.rendered>.live3d{position:absolute;display:block;left:-7%;top:-7%;width:114%;height:114%;filter:drop-shadow(0 .36em .33em #03182f6b);pointer-events:none}
+.duel .actor .living{animation:bob 3s ease-in-out infinite alternate}
+.duel .actor .living.rendered .sprite{animation:none}
+.tank button:has(.rendered) span{animation:none!important;transform:none}
+.tank .rendered .sprite{animation:none}
+.tank .living.rendered>.live3d{width:136%;height:136%;top:-18%;left:-18%}
+article>.living>.sprite{font-size:10em}
+.reveal .living{animation:unveil 1.15s ease-out}
+
+.duel .actor:has(.rendered):before{content:"";position:absolute;inset:76% 14% 10%;background:radial-gradient(ellipse,#001b32a8,transparent 70%);transform:skewX(-16deg)}
+.duel .actor:has(.rendered){top:6%}
+.duel .actor .living.rendered .sprite{visibility:hidden}

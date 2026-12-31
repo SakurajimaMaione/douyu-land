@@ -34,7 +34,7 @@ function tank(){
  const animals=list.map((f,i)=>{
  const kind=/蟹|螺/.test(f.name)?'floor':/水母|天使/.test(f.name)?'driftAnimal':'cruise'
  const lane=[10,43,24,4,55,35][i],time=[17,22,19,23,16,21][i]
- return '<button class="animal portrait '+kind+'" style="--lane:'+lane+'%;--time:'+time+'s;--offset:-'+[3,13,6,18,1,16][i]+'s" onclick="manage('+s.bag.indexOf(f)+')"><span><b>'+fish(f)+'</b></span><small>'+f.name+' · '+f.size+'cm</small></button>'
+ return '<button class="animal portrait '+kind+'" style="--lane:'+lane+'%;--time:'+time+'s;--offset:-'+[3,13,6,18,1,16][i]+'s" onclick="manage('+s.bag.indexOf(f)+')"><span><b>'+liveFish(f)+'</b></span><small>'+f.name+' · '+f.size+'cm</small></button>'
  }).join('')
  panel('水族馆 · '+list.length+' / 6','<div class="tank skin'+(voyage().theme||0)+'">'+(animals||'<p>从鱼箱选择伙伴，点击「放入水族馆」</p>')+'</div>'+themes()+btn('鱼箱管理展示','box()')+btn('图鉴','atlas()'))
 }
@@ -68,7 +68,7 @@ function chooseSlot(i){
 }
 function manage(i){
  let f=s.bag[i],inTeam=s.team.includes(f.id),can=f.z<8||f.z===11
- panel(desc(f),fish(f)+'<p><b>'+(f.relic?'奇遇 · '+f.relic+'　':'')+talent(f)+'</b>　'+passiveDetail(f)+'<br>'+traits(f)+'</p>'+btn(inTeam?'离队':s.team.length===3?'替换队员':'入队',(inTeam?'join(':'chooseSlot(')+i+')')+(inTeam?btn('设为首发','s.team=[ '+f.id+',...s.team.filter(x=>x!=='+f.id+')];box()'):'')+(can?btn('喂养','craft('+i+')','gold'):'特殊种不可喂养')+(f.display||s.bag.filter(x=>x.display).length<6?btn(f.display?'移出水族馆':'放入水族馆','s.bag['+i+'].display=!s.bag['+i+'].display;tank()'):'展位已满')+'<p>'+(f.evo?'已进化 · 攻击 +'+pathBonus(f)[1]+'，生命 +'+pathBonus(f)[0]:can&&f.lv>=5&&s.money>=40?btn('进化 · 40 金币','evolve('+i+')','gold'):can?'达到 5 级并准备 40 金币可进化':'特殊种保持原形')+'</p>'+btn('返回鱼箱','box()')+btn('上架','sell('+i+')')+btn('放流','releaseFish('+i+')'))
+ panel(desc(f),liveFish(f)+'<p><b>'+(f.relic?'奇遇 · '+f.relic+'　':'')+talent(f)+'</b>　'+passiveDetail(f)+'<br>'+traits(f)+'</p>'+btn(inTeam?'离队':s.team.length===3?'替换队员':'入队',(inTeam?'join(':'chooseSlot(')+i+')')+(inTeam?btn('设为首发','s.team=[ '+f.id+',...s.team.filter(x=>x!=='+f.id+')];box()'):'')+(can?btn('喂养','craft('+i+')','gold'):'特殊种不可喂养')+(f.display||s.bag.filter(x=>x.display).length<6?btn(f.display?'移出水族馆':'放入水族馆','s.bag['+i+'].display=!s.bag['+i+'].display;tank()'):'展位已满')+'<p>'+(f.evo?'已进化 · 攻击 +'+pathBonus(f)[1]+'，生命 +'+pathBonus(f)[0]:can&&f.lv>=5&&s.money>=40?btn('进化 · 40 金币','evolve('+i+')','gold'):can?'达到 5 级并准备 40 金币可进化':'特殊种保持原形')+'</p>'+btn('返回鱼箱','box()')+btn('上架','sell('+i+')')+btn('放流','releaseFish('+i+')'))
 }
 function join(i){let id=s.bag[i].id;s.team=s.team.includes(id)?s.team.filter(x=>x!==id):[...s.team.slice(0,2),id];box()}
 function removeFish(i){let f=s.bag.splice(i,1)[0];s.team=s.team.filter(id=>id!==f.id);f.display=false;return f}

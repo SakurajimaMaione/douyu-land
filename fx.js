@@ -1,11 +1,11 @@
 function arena(f,enemy,hp,en,total,m,type,level,site){
- return '<div class=hud><div>'+desc(f)+'<br><progress value='+hp+' max='+stats(f).hp+'></progress> '+hp+'</div><b>×'+m+'</b><div>'+enemy.name+' · '+types[type]+' Lv.'+level+'<br><progress value='+en+' max='+total+'></progress> '+en+'</div></div><div class=arena><div class="current sea'+site+'">'+Array.from({length:18},(_,i)=>'<em style="left:'+((i*37)%100)+'%;animation-delay:-'+i*.78+'s;animation-duration:'+(3+i%6)+'s"></em>').join('')+'</div><div class="actor ally">'+fish(f)+'</div><div class="actor rival">'+fish(enemy)+'</div><canvas width=1100 height=280></canvas></div>'
+ return '<div class=hud><div>'+desc(f)+'<br><progress value='+hp+' max='+stats(f).hp+'></progress> '+hp+'</div><b>×'+m+'</b><div>'+enemy.name+' · '+types[type]+' Lv.'+level+'<br><progress value='+en+' max='+total+'></progress> '+en+'</div></div><div class=arena><div class="current sea'+site+'">'+Array.from({length:18},(_,i)=>'<em style="left:'+((i*37)%100)+'%;animation-delay:-'+i*.78+'s;animation-duration:'+(3+i%6)+'s"></em>').join('')+'</div><div class="actor ally">'+liveFish(f)+'</div><div class="actor rival">'+liveFish(enemy)+'</div><canvas width=1100 height=280></canvas></div>'
 }
 async function clash(a,f,skill,dmg,hurt,heavy,heal,impact){
- const el=document.querySelector('.arena'),[left,right]=el.querySelectorAll('.actor'),c=el.querySelector('canvas'),g=c.getContext('2d')
+ const el=document.querySelector('.arena'),[left,right]=el.querySelectorAll('.actor'),c=el.querySelector(':scope > canvas'),g=c.getContext('2d')
  const buttons=[...el.parentElement.querySelectorAll('button')]
  buttons.forEach(b=>b.disabled=true)
- if(a===3)left.innerHTML=fish(f)
+ if(a===3)left.innerHTML=liveFish(f)
  const color=['#77ffad','#71eaff','#b4ffff','#ffe051'][skill]||'#35cfff'
  const label=['冲撞','防守',skill<0?'激流':skills[skill],'换阵'][a]
  const start=performance.now()
