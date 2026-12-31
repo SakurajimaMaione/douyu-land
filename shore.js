@@ -13,11 +13,42 @@ function waterside(view=false,se=s.weather,w=weather()){
  const gauge=bar.querySelector('canvas')?.getContext('2d'),action=bar.querySelector('button'),phase=bar.querySelector('#phase')
  let start=performance.now(),goal=125+Math.random()*270,x=0,t=0,arm=null,hit=-1,ready=false,finish=null,prize=null
  const school=['灯笼鱼','黑柔骨鱼',s.moon?'月冕鮟鱇':'灯笼鱼','黑柔骨鱼','鳞足螺'].map((name,i)=>({name,y:i===4?283:46+i*53,v:(i%2?1:-1)*(90+12*i)}))
+ const aided=!view&&!deep&&useBait(),width=(voyage().count<2?110:78)+(aided?25:0)
+ if(aided)save()
+ let hooked=false,pulling=true,tension=32,stamina=100,last=0,perfect=false,style='',hookAt=0
+ function done(ok){
+ finish=t;action.disabled=true;ready=false;hooked=false
+ if(!ok)prize=null
+ action.textContent='结算中';phase.textContent=ok?'上钩了！':'脱钩了'
+ }
  function reel(){
+ if(hooked){pulling=!pulling;return}
  if(!ready||finish)return
- finish=t;action.disabled=true;ready=false
- if(Math.abs(x-goal)<=80)prize=rollCatch()
- phase.textContent=prize?'上钩了！':'脱钩了'
+ if(Math.abs(x-goal)>width)return done(false)
+ perfect=Math.abs(x-goal)<=30
+ prize=rollCatch()
+ if(voyage().count<2)return done(true)
+ style=/蟹|虾/.test(prize.name)?'抱礁':/鲑|鲈|金枪|狗鱼/.test(prize.name)?'冲刺':/龙|鲲|巨骨/.test(prize.name)?'腾跃':'游弋'
+ hooked=true;ready=false;last=hookAt=t
+ }
+ function struggle(){
+ const dt=Math.min(.08,t-last),age=t-hookAt
+ last=t
+ const surge=style==='抱礁'?age%3<1:style==='冲刺'?sin(age*5)>.3:style==='腾跃'?age%2<.6:false
+ tension+=dt*(pulling?24+prize.r*4+(surge?19:0):-39)
+ if(pulling)stamina-=dt*(style==='抱礁'&&surge?5:29-prize.r*2)
+ if(!pulling&&tension<10)stamina+=dt*8
+ stamina=Math.min(100,stamina)
+ tension=Math.max(0,tension)
+ if(tension>=100||age>28)return done(false)
+ if(stamina<=0)return done(true)
+ phase.textContent=style+' · '+(pulling?'收线中':'松线中')
+ action.textContent=pulling?(tension>=62?'立即松线':'松线'):(tension<=36?'继续收线':'收线')
+ gauge.fillStyle='#062c43';gauge.fillRect(0,0,520,50)
+ gauge.fillStyle=tension>70?'#ff684c':'#55efc7';gauge.fillRect(0,0,5.2*tension,22)
+ gauge.fillStyle='#ffd069';gauge.fillRect(0,28,5.2*stamina,22)
+ g.fillStyle='#032239dd';g.fillRect(240,95,640,69);g.font='bold 24px sans-serif';g.textAlign='center';g.fillStyle='white'
+ g.fillText('张力 '+Math.round(tension)+'%   ·   体力 '+Math.ceil(stamina)+'%   ·   '+(pulling?(tension>65?'立即点水面松线':'变红前点水面松线'):(tension<42?'点水面继续收线':'等待张力下降')),560,138)
  }
  if(!view&&!deep)action.onclick=reel
  if(!view)canvas.onpointerdown=e=>{
@@ -84,10 +115,11 @@ function waterside(view=false,se=s.weather,w=weather()){
  }
  function casting(){
  let p=Math.min(1,t/.85),ret=finish?Math.min(1,(t-finish)/1.05):0,bit=t>=1.85
- if(bit&&!finish&&!ready){ready=true;action.disabled=false;phase.textContent='咬钩！绿区收竿'}
+ if(bit&&!finish&&!ready&&!hooked){ready=true;action.disabled=false;phase.textContent='咬钩！绿区收竿'}
  if(p===1&&!bit)phase.textContent='等待咬钩'
  let bx=875-325*p+ret*300,by=216+217*p-216*4*p*(1-p)+sin(t*(bit?16:4))*(bit?9:3)-ret*145-450*ret*(1-ret)
- let tx=976-260*p+ret*180,ty=95+120*p+sin(t*6)*4-140*ret
+ if(hooked){bx+=sin(t*3)*108;by-=style==="腾跃"?Math.max(0,sin(t*4))*83:0}
+ let tx=976-260*p+ret*180,ty=(hooked?tension*.45:0)+95+120*p+sin(t*6)*4-140*ret
  g.lineCap='round'
  for(let j=0;j<32;j++){
  let a=j/32,b=(j+1)/32,rx=u=>1110+(tx-1110)*u,ry=u=>650+(ty-650)*u-(55+ret*155)*4*u*(1-u)
@@ -101,17 +133,22 @@ function waterside(view=false,se=s.weather,w=weather()){
  if(p===1&&!finish){
  for(let j=0;j<3;j++){let q=(t+j/3)%1;g.globalAlpha=1-q;ellipse(bx,436,18+q*80,5+q*12,'#fff',0,true)}
  g.globalAlpha=1;splash(550,433,(t-.85)*1.7)
- if(bit){g.font='bold 38px sans-serif';g.fillStyle='#ffe348';g.strokeStyle='#052338';g.lineWidth=5;g.strokeText('!',542,368);g.fillText('!',542,368)}
+ if(bit&&!hooked){g.font='bold 38px sans-serif';g.fillStyle='#ffe348';g.strokeStyle='#052338';g.lineWidth=5;g.strokeText('!',542,368);g.fillText('!',542,368)}
  }
  ellipse(bx,by,11,19,'#142539');ellipse(bx,by,9,17,'white');ellipse(bx,by-8,9,10,'#ff4822');line(bx,by-16,bx,by-31,'#fa4925',4)
  if(finish){
  splash(550,435,ret*1.9)
  if(prize){let id=art[prize.name],img=sheets[id>>4],size=90+140*ret;g.save();g.translate(bx,by+52);g.rotate(sin(ret*18)*.28);if(img.naturalWidth)g.drawImage(img,...rect(id),-size/2,-size/2,size,size);g.restore()}
- if(ret===1){result(!!prize,undefined,prize);return true}
+ if(ret===1){result(!!prize,undefined,prize,perfect);return true}
  }
- if(ready)x=260+240*sin((t-1.85)*1.8)
+ if(hooked){struggle();return}
+ if(ready){
+ x=260+240*sin((t-1.85)*(voyage().count<2?1.35:1.65))
+ const cue=Math.abs(x-goal)<=width?'现在提竿':'等待绿区'
+ if(action.textContent!==cue)action.textContent=cue
+ }
  gauge.clearRect(0,0,520,50);gauge.fillStyle='#031e35';gauge.fillRect(10,12,500,26)
- gauge.fillStyle=bit?'#40e29a':'#427486';gauge.fillRect(goal-80,12,160,26)
+ gauge.fillStyle=bit?'#40e29a':'#427486';gauge.fillRect(goal-width,12,width*2,26)
  if(bit){gauge.fillStyle='#fff';gauge.fillRect(x-4,2,8,46)}
  }
  function submarine(){

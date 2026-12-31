@@ -36,3 +36,13 @@ article>button:first-child{border-radius:50%;padding:.3em;width:2.2em;height:2.2
 .mist:after{opacity:.69}
 .mist{font-weight:800;text-shadow:0 0 3px white,0 1px 5px white}
 .prologue{overflow:hidden}
+.wonder{position:relative;overflow:hidden;height:12em}
+.wonder:after{content:"";position:absolute;inset:-40%;background:radial-gradient(circle,#fffbd6 1px,transparent 3px) 0 0/73px 81px,radial-gradient(ellipse,#ffe28a65,transparent 49%);animation:glitter 5s linear infinite alternate}
+@keyframes glitter{to{transform:translate(8%,-18%)}}
+article:has(.row){width:86%}
+article:has(.row) .row{padding:.18em .55em}
+article:has(.row) .row button{padding:.47em .85em}
+#castbar{width:max-content}
+.tank.skin1{background:repeating-linear-gradient(108deg,transparent 0 5%,#73fbe433 6%,transparent 10%),radial-gradient(ellipse at 26% -35%,#a2efd7,#22849b 28%,#242e65 57%,#070e32 93%)}
+.tank.skin2{background:linear-gradient(#07577190,#002a52a6),url(shore1.jpg) left bottom/200% 200%}
+.tank.skin2:after{content:"";position:absolute;inset:78% 0 0;background:repeating-radial-gradient(ellipse at bottom,#ffbb88b3 0 5%,#ee647d9e 6% 9%,transparent 10% 13%);mask-image:linear-gradient(transparent,black)}

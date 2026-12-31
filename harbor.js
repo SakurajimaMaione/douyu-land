@@ -1,5 +1,5 @@
 const names=['小潮','阿澜','珊珊','北辰'],types=['水','火','冰','龙','机械','雷'],elements=[0,5,3,1,2,1,0,5,3,2,4,4],sky=['晴朗','暴雨','雷暴','大雾'],bonus=[[0,3,11],[1,2,6],[5,7,10],[4,8,9]]
-const fresh=()=>({money:150,g:[1,1,1,1,0,0,0],uses:[12,12,12,12],bag:[],pick:0,mat:0,feed:[0,0,0]})
+const fresh=()=>({money:60,g:[1,1,1,1,0,0,0],uses:[12,12,12,12],bag:[],pick:0,mat:0,feed:[0,0,0]})
 let world=JSON.parse(localStorage.getItem('tide02')||'null')||{id:0,users:[JSON.parse(localStorage.getItem(key)||'null')||fresh(),fresh(),fresh(),fresh()],market:[],serial:0}
 let s=world.users[world.id],frame,z=0
 function initFish(f){
@@ -24,12 +24,12 @@ function resetSeason(season){
 function captains(){panel('本地港口 · 切换船长','<p>同一浏览器轮流游玩，独立保存鱼箱、装备和金币。共享集市、鱼王与赛季榜。</p>'+world.users.map((p,i)=>'<div class=row>'+names[i]+'　伙伴 '+p.bag.length+'　金币 '+p.money+btn(i===world.id?'当前船长':'切换至'+names[i],'world.id='+i+';s=world.users[world.id];z=0;home()',i===world.id?'gold':'')+'</div>').join(''))}
 const weather=()=>s.day%4
 function forecast(){panel('气象台 · '+sky[weather()],'<p>每次出钓结算或休息后天气轮换。适宜天气使传说概率增加 12 个百分点。</p>'+sky.map((x,i)=>'<div class=row><b>'+(weather()===i?'● ':'')+x+'</b>'+bonus[i].map(j=>zones[j]).join('　')+'</div>').join('')+btn('休息到下一时段','s.day++;forecast()')+btn('水生图鉴','atlas()','gold'))}
-function tank(){let list=s.bag.filter(f=>f.display);panel('水族馆 · '+list.length+' / 6','<div class=tank>'+list.map((f,i)=>'<div style="top:'+[4,38,68,19,52,3][i]+'%;animation-delay:-'+[1,6,3,10,14,17][i]+'s">'+fish(f)+'<br>'+f.name+' '+f.size+'cm</div>').join('')+'</div>'+btn('鱼箱管理展示','box()')+btn('图鉴','atlas()'))}
+function tank(){let list=s.bag.filter(f=>f.display);panel('水族馆 · '+list.length+' / 6','<div class="tank skin'+(voyage().theme||0)+'">'+list.map((f,i)=>'<div style="top:'+[4,38,68,19,52,3][i]+'%;animation-delay:-'+[1,6,3,10,14,17][i]+'s">'+fish(f)+'<br>'+f.name+' '+f.size+'cm</div>').join('')+'</div>'+themes()+btn('鱼箱管理展示','box()')+btn('图鉴','atlas()'))}
 function desc(f){return (f.evo?'★ 潮灵·':'')+f.name+' Lv.'+f.lv+' · '+types[elements[f.z]]+' · '+['普通','史诗','传说'][f.r]+(f.r===2?' ✦ '+skills[f.z%4]:'')}
 function stats(f){return {hp:43+f.lv*(6+f.growth)+f.r*9+Math.floor(f.size/8)+8*f.nature+10*f.gift+18*Number(f.evo),atk:8+2*f.lv+3*f.r+2*(1-f.nature)+2*(1-f.gift)+8*Number(f.evo)}}
 function traits(f){return f.size+'cm · '+['勇敢','沉稳'][f.nature]+' · '+['利齿','厚鳞'][f.gift]+' · 成长 '+ '★'.repeat(f.growth)+'<br>生命 '+stats(f).hp+'　攻击 '+stats(f).atk}
 function box(){
- panel('鱼箱 · '+s.bag.length+'/'+(s.g[4]?40:4),btn('饲料工坊','craft()')+btn('水族馆','tank()')+btn('图鉴','atlas()')+btn('扩容','shop()')+'<p>队伍 '+s.team.length+'/3　'+s.team.map(id=>s.bag.find(f=>f.id===id).name).join(' → ')+'</p>'+(s.bag.map((f,i)=>'<div class=row>'+fish(f)+'<div>'+desc(f)+'<small>'+traits(f)+'</small></div>'+btn('管理','manage('+i+')',s.team.includes(f.id)?'gold':'')+'</div>').join('')||btn('去钓鱼','spot(0)')))
+ panel('鱼箱 · '+s.bag.length+'/'+(s.g[4]?40:4),btn('收购站','depot()')+btn('饲料工坊','craft()')+btn('水族馆','tank()')+btn('图鉴','atlas()')+btn('扩容','shop()')+'<p>队伍 '+s.team.length+'/3　'+s.team.map(id=>s.bag.find(f=>f.id===id).name).join(' → ')+'</p>'+(s.bag.map((f,i)=>'<div class=row>'+fish(f)+'<div>'+desc(f)+'<small>'+traits(f)+'</small></div>'+btn('管理','manage('+i+')',s.team.includes(f.id)?'gold':'')+'</div>').join('')||btn('去钓鱼','spot(0)')))
 }
 function manage(i){
  let f=s.bag[i],inTeam=s.team.includes(f.id),can=f.z<8||f.z===11
@@ -60,3 +60,17 @@ function take(i){
  else s.uses[o.item-2]+=3
  world.market.splice(i,1);market(own?'已撤回':'交易完成')
 }
+function decorate(i){
+ const l=voyage(),cost=[0,180,360][i]
+ l.decor=l.decor||[true,false,false]
+ if(!l.decor[i]){
+ if(s.money<cost)return panel('金币不足',btn('返回水族馆','tank()'))
+ s.money-=cost;l.decor[i]=true
+ }
+ l.theme=i;tank()
+}
+function themes(){
+ const l=voyage(),owned=l.decor||[true,false,false]
+ return '<p>馆藏布景 · '+s.money+' 金币 · 仅改变外观</p>'+['浅海','极光','珊瑚'].map((n,i)=>btn(n+(owned[i]?'':' · '+[0,180,360][i]+' 金币'),owned[i]?'decorate('+i+')':'confirmTheme('+i+')',(l.theme||0)===i?'gold':'')).join('')
+}
+function confirmTheme(i){panel('购买'+['浅海','极光','珊瑚'][i]+'布景？',btn('取消','tank()')+btn('支付 '+[0,180,360][i]+' 金币','decorate('+i+')','gold'))}
