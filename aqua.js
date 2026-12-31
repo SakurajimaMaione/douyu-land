@@ -28,6 +28,43 @@ const aqua=(()=>{
    return true
   }catch(e){failed=true;return false}
  }
+ const clock={value:0},submerged={value:0}
+ function waterShader(shader){
+  shader.uniforms.waveTime=clock;shader.uniforms.depthMix=submerged
+  shader.vertexShader='uniform float waveTime,depthMix;varying vec3 lakePos;\n'+shader.vertexShader.replace('#include <project_vertex>',`
+   #include <project_vertex>
+   lakePos=mvPosition.xyz;
+   float swell=waveTime*1.45+mvPosition.y*12.;
+   vec3 surfaceNormal=normalize(vec3(.036*sin(swell+mvPosition.x*3.),.023*cos(mvPosition.x*7.-waveTime),1.));
+   vec3 ray=refract(vec3(0.,0.,-1.),surfaceNormal,0.7502);
+   gl_Position.xy+=depthMix*ray.xy*gl_Position.w;
+  `)
+  shader.fragmentShader='uniform float waveTime,depthMix;varying vec3 lakePos;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+   float a=sin(lakePos.x*9.+waveTime+sin(lakePos.y*6.-waveTime));
+   float b=cos(lakePos.y*12.+lakePos.z*4.+waveTime*.63+a*.8);
+   float glint=pow(max(0.,1.-abs(a+b)*.54),7.);
+   float rim=pow(1.-abs(dot(normal,normalize(vViewPosition))),3.);
+   outgoingLight+=depthMix*vec3(.11,.32,.39)*(glint*.47+rim*.56)*(.55+.45*normal.y);
+   #include <opaque_fragment>
+  `)
+ }
+ function enamel(shader){
+  waterShader(shader)
+  shader.vertexShader='varying vec2 tileUV;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n tileUV=uv;')
+  shader.fragmentShader='varying vec2 tileUV;\n'+shader.fragmentShader.replace('#include <normal_fragment_maps>',`
+  #include <normal_fragment_maps>
+  vec2 grid=tileUV*vec2(28.,24.);
+  grid.x+=.5*mod(floor(grid.y),2.);
+  vec2 tile=fract(grid)-.5;
+  float radius=length(vec2((tile.x+.29)*.89,tile.y));
+  float width=max(fwidth(radius),.015);
+  float edge=1.-smoothstep(.0,width,abs(radius-.56));
+  float show=smoothstep(.22,.36,tileUV.x)*(1.-smoothstep(.76,.96,tileUV.x))*(1.-smoothstep(.15,.53,width));
+  diffuseColor.rgb*=1.+show*(.1-.2*radius-.26*edge);
+  diffuseColor.rgb+=show*edge*max(.0,-tile.y)*vec3(.23,.3,.32);
+  normal=normalize(normal+show*.18*vec3(tile.x,-tile.y,0.));
+  `)
+ }
  function build(f){
   const n=f.name,[h,back,edge]=profiles[n]||profiles.鲤鱼,red=f.branch===1,guard=f.branch===2
   const base=red?0xaf251b:guard?0x14666e:parseInt(back,16),tip=red?0xffae2b:guard?0xffdf99:parseInt(edge,16)
@@ -36,7 +73,7 @@ const aqua=(()=>{
   function mesh(geo,c,parent=root,shine=0){
    let key=c+':'+shine
    if(!materials.has(key))materials.set(key,new T.MeshPhongMaterial({color:c??0xffffff,vertexColors:c==null,side:T.DoubleSide,shininess:metal?80:32,specular:metal?0xaaaaaa:0x4a5058,emissive:shine}))
-   const o=new T.Mesh(geo,materials.get(key));parent.add(o);return o
+   materials.get(key).onBeforeCompile=waterShader;const o=new T.Mesh(geo,materials.get(key));parent.add(o);return o
   }
   const ballGeo=new T.SphereGeometry(1,16,12)
   function ball(x,y,z,a,b,d,c,parent=root,shine=0){
@@ -119,8 +156,20 @@ const aqua=(()=>{
    }
   }else{
    const long=/白鲟|匙吻|狗鱼|黑柔/.test(n),shrimp=n.includes('虾'),koi=n.includes('锦鲤'),angler=n.includes('鮟鱇'),ax=n.includes('美西'),whale=/鲸|鲲/.test(n)
+   // dorsal peak, sail height, tail notch, upper lobe, lower lobe, body mass bias
+   const shape=({
+    鲤鱼:[.38,.28,.47,.34,.32,.08],晨光锦鲤:[.28,.37,.33,.52,.49,.05],白鲟:[.71,.2,.32,.49,.18,-.12],匙吻鲟:[.65,.27,.28,.45,.24,-.06],
+    大口黑鲈:[.39,.25,.46,.29,.27,.19],食人鱼:[.21,.24,.32,.32,.34,.28],巨骨舌鱼:[.87,.17,.57,.24,.23,-.26],褐鳟:[.44,.21,.49,.28,.27,.02],
+    白斑狗鱼:[.96,.22,.3,.36,.37,-.29],冰鱼:[.19,.2,.29,.31,.32,.12],南极犬牙鱼:[.52,.29,.51,.28,.26,.18],
+    火鳍鲷:[.23,.39,.22,.45,.41,.18],熔甲鲶:[.56,.19,.54,.25,.27,.33],澳洲鲑:[.38,.29,.29,.37,.34,.06],蓝鳍金枪鱼:[.18,.34,.18,.48,.48,.07],
+    灯笼鱼:[.62,.17,.27,.29,.31,.08],月冕鮟鱇:[.74,.18,.49,.25,.21,.49],黑柔骨鱼:[.91,.12,.39,.19,.23,-.3],
+    尼罗罗非鱼:[.19,.26,.55,.28,.29,.08],尼罗鲈:[.42,.34,.44,.38,.32,.26],岩龙:[.49,.48,.35,.47,.29,.18],古龙王:[.2,.59,.27,.55,.49,.04],
+    云鲲:[.67,.16,.3,.38,.39,.31],星河鲲:[.58,.38,.19,.5,.52,.26],铜鳍:[.42,.34,.22,.38,.34,.13],零号机:[.73,.45,.12,.49,.46,.02],
+    深渊龙鲸:[.52,.39,.14,.53,.54,.33],赤焰虾:[.46,.11,.47,.16,.14,.24],美西螈:[.52,.12,.38,.21,.16,.14]
+   })[n]||[.33,.29,.48,.39,.36,.05]
+   const [peak,sail,notch,upper,lower,bias]=shape
    const w=h*(whale?.94:.69),N=koi?120:72,M=koi?60:36
-   const radius=u=>Math.pow(Math.max(.0001,sin(pi*u)),long?.76:.55)*(1.26-.65*u)+.24*u**9
+   const radius=u=>Math.pow(Math.max(.0001,sin(pi*u)),long?.76:.55)*(1.26-.65*u+bias*(.58-u))+.24*u**9
    const geo=new T.BufferGeometry(),pts=[],rgb=[],idx=[]
    for(let j=0;j<=N;j++)for(let k=0;k<=M;k++){
     const u=j/N,a=k*2*pi/M,b=cos(a),x=-1+u*1.76,r=radius(u),y=h*b*r,z=w*sin(a)*r
@@ -138,6 +187,12 @@ const aqua=(()=>{
    }
    geo.setAttribute('position',new T.Float32BufferAttribute(pts,3));geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));geo.setIndex(idx);geo.computeVertexNormals()
    const body=mesh(geo,null)
+   if(!ax&&!shrimp&&!whale&&!metal){
+    const uv=[]
+    for(let j=0;j<=N;j++)for(let k=0;k<=M;k++)uv.push(j/N,k/M)
+    geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+    body.material=body.material.clone();body.material.onBeforeCompile=enamel;body.material.shininess=56;materials.set('scale',body.material)
+   }
    const bend=(u,t,speed)=>.26*(u**3)*sin(t*speed-u*4)
    moves.push((t,speed)=>{
     let pos=geo.attributes.position
@@ -151,13 +206,21 @@ const aqua=(()=>{
    let mouthX=long?-1.18:-1
    if(long)ball(-.985,0,0,.206,.057,n.includes('匙吻')?.16:.066,base)
    lip=[mouthX,-.03,0]
-   ball(mouthX+.025,-.03,0,.043,angler?.17:.034,angler?.22:.085,0x4a1f26)
+   const breath=t=>.5+.5*sin(t*(angler?2.1:3.22)+h*15)
+   const gape=angler?.19:/鲈|狗鱼|食人/.test(n)?.074:.046
+   const opening=ball(mouthX+.018,-.029,0,.039,gape,angler?.22:.083,0x441627)
+   const jaw=ball(mouthX+.045,-.044,0,.092,.021,angler?.22:.092,base)
+   moves.push(t=>{const d=breath(t)*gape;opening.scale.y=.009+d*.54;opening.position.y=-.023-d*.42;jaw.position.y=-.034-d*.89;jaw.rotation.z=d*3.1})
+   if(!whale&&!shrimp&&!ax)for(let s of sides){
+    const gill=ball(-.517,.002,w*.89*s,.161,h*.57,w*.176,base)
+    moves.push(t=>{let d=breath(t-.21);gill.position.z=w*(.885+.092*d)*s;gill.rotation.y=-s*(.03+.2*d)})
+   }
    const tailSize=red||koi?1.27:whale?1.13:1, fork=/金枪|鲑|鲟/.test(n)
-   const tail=fan(.742,0,0,ax?[[0,.04,0],[.24,.11,0],[.64,.025,0],[.23,-.09,0],[0,-.03,0]]:[[.2,.23,0],[.58,.39,0],[fork?.29:.48,0,0],[.59,-.36,0],[.14,-.15,0]],tip,0)
+   const tail=fan(.742,0,0,ax?[[0,.04,0],[.24,.11,0],[.64,.025,0],[.23,-.09,0],[0,-.03,0]]:[[.2,.23,0],[.58,upper,0],[notch,0,0],[.59,-lower,0],[.14,-.15,0]],tip,0)
    tail.scale.setScalar(tailSize)
    moves.push((t,speed)=>{tail.position.z=bend(1,t,speed);tail.rotation.y=.62*cos(t*speed-4)})
    if(!ax&&!shrimp){
-    fan(-.49,h*.74,0,[[.045,.01,0],[.33,red?.55:.29,0],[.61,.21,0],[.97,-.02,0],[1.09,-h*.45,0]],tip,.09,'x')
+    fan(-.49,h*.74,0,[[.045,.01,0],[peak,red?sail+.19:sail,0],[.61,.21,0],[.97,-.02,0],[1.09,-h*.45,0]],tip,.09,'x')
     fan(.11,-h*.61,0,[[0,0,0],[.42,-.18,0],[.47,.07,0]],tip,.13,'x')
    }
    for(let s of sides){
@@ -180,15 +243,63 @@ const aqua=(()=>{
     if(/灯笼|星河|龙鲸|零号|黑柔/.test(n))for(let j=0;j<11;j++)
       ball(-.41+j*.101,-.055,s*w*radius(.34+j*.057)*.95,.026,.024,.026,tip,root,tip)
    }
+   if(/火鳍|罗非|鲈|食人|牙鱼|岩龙|金枪|古龙|鲟/.test(n)){
+    const count=n.includes('金枪')?6:n.includes('罗非')?11:7
+    for(let j=0;j<count;j++){
+     const u=(n.includes('金枪')?.61:.23)+j*(n.includes('金枪')?.052:.068)
+     const l=(n.includes('鲟')?.064:n.includes('金枪')?.095:.18)*(1.1-j/count*.42)
+     fan(-1+1.76*u,h*radius(u)-.05,0,[[0,.02,0],[.057,l,0],[.115,.01,0]],tip,.055,'x')
+    }
+   }
+   if(/鲲|鲸/.test(n))for(const s of sides)fan(-.43,-.07,s*w*.84,[[.07,.01,s*.18],[.45,.03,s*.83],[1.11,.18,s*.96],[.71,-.12,s*.24]],tip,.32,'x')
+   if(n.includes('鲲'))for(const s of sides)cord([[-.69,.08,s*w*.8],[-.39,.32,s*.44],[.56,.22,s*.69],[.95,.5,s*.79]],.017,tip)
+   if(n==='铜鳍'||n==='零号机')for(let s of sides){
+    const ring=mesh(new T.TorusGeometry(.125,.033,8,20),tip);ring.position.set(-.16,.02,s*w)
+    ball(-.16,.02,s*w,.09,.09,.047,tip,root,tip)
+    if(n==='零号机')ball(.23,0,s*w,.42,.085,.105,base)
+   }
+   if(/食人|狗鱼|犬牙|鮟鱇|黑柔/.test(n))for(const s of sides)for(let j=0;j<4;j++){
+    const tooth=mesh(new T.ConeGeometry(.019,.066,6),0xfff2d9)
+    tooth.position.set(mouthX+.027+j*.032,-.041,s*(.04+j*.017))
+   }
+   if(n==='赤焰虾')for(let j=0;j<6;j++)ball(-.27+.145*j,.01-j*j*.003,0,.141,.231-j*.015,.17-j*.013,j%2?base:tip)
+   if(n==='黑柔骨鱼')fan(-.22,-.09,0,[[.13,0,0],[.61,-.13,0],[.96,0,0]],0x9d242c,.2,'x')
    if(angler){cord([[-.53,.39,0],[-.77,.86,0],[-1.13,.52,0]],.024,base);ball(-1.13,.52,0,.105,.105,.105,tip,root,tip)}
    if(f.evo&&guard)for(let j=0;j<5;j++)ball(-.23+j*.15,h+.05,0,.071,.13,.068,tip)
+  }
+  if(f.evo||f.branch){
+   const crown=/水母/.test(n)?.79:/螺/.test(n)?.73:/蟹/.test(n)?.26:/龟/.test(n)?.39:/魟|天使/.test(n)?.12:h
+   const breadth=/水母|螺|龟|蟹|魟/.test(n)?.42:h*.57
+   if(red){
+    for(let s of sides){
+     const wing=fan(-.29,crown*.34,breadth*s,[[.05,.08,.05*s],[.6,.51,.34*s],[1.32,.68,.43*s],[.85,.09,.21*s],[1.22,-.28,.38*s],[.41,-.17,.16*s]],0xff701a,.2,'x')
+     cord([[0,0,0],[.6,.51,.34*s],[1.32,.68,.43*s]],.018,0xffdd77,wing)
+     for(let j=0;j<3;j++){
+      const spike=mesh(new T.ConeGeometry(.073,.36-j*.05,7),tip)
+      spike.position.set(-.32+j*.25,crown+.055-j*.032,.07*s);spike.rotation.z=-.61
+     }
+    }
+   }else if(guard){
+    for(let j=-2;j<=2;j++){
+     const x=j*.226,y=crown*(.89-.073*j*j)
+     const shield=mesh(new T.DodecahedronGeometry(1),j%2?0x267a80:0x71cfc0)
+     shield.scale.set(.202,.167,breadth*1.14);shield.position.set(x,y,0)
+     for(let s of sides)ball(x,y,breadth*s,.063,.065,.055,tip)
+    }
+    for(let s of sides){
+     cord([[-.23,crown,.08*s],[-.09,crown+.25,.23*s],[-.26,crown+.39,.35*s]],.046,tip)
+     cord([[-.1,crown+.23,.23*s],[.02,crown+.33,.33*s],[.09,crown+.53,.3*s]],.038,0x8ae6d1)
+     ball(.09,crown+.53,.3*s,.063,.063,.063,0xffefc8)
+    }
+   }else for(let j=-2;j<=2;j++)ball(j*.19,crown*.92,0,.13,.23-.04*Math.abs(j),.125,tip)
   }
   const anchor=new V(...lip)
   return {root,anchor,moves,materials,tilt:/蟹|龟|河魟/.test(n)?.62:.12}
  }
- function render(f,t,yaw=0,speed=4){
+ function render(f,t,yaw=0,speed=4,wet=1){
+  clock.value=t;submerged.value=wet
   if(!setup())return
-  let key=f.name+':'+(f.branch||0),m=cache.get(key)
+  let key=f.name+':'+(f.branch||(f.evo?3:0)),m=cache.get(key)
   if(!m){
    if(cache.size>=10){
     const [id,old]=cache.entries().next().value
@@ -210,19 +321,32 @@ const aqua=(()=>{
   for(const c of nodes){
    const f=JSON.parse(decodeURIComponent(c.dataset.creature)),g=c.getContext('2d'),tank=c.closest('.animal'),ally=c.closest('.ally')
    models.set(c,f)
-   let last=-1
+   let last=-1,phase=0,heading,rate=3.4
    function draw(now){
     if(!c.isConnected)return
     requestAnimationFrame(draw)
     if(now-last<(tank?48:30))return
     last=now
     let t=now/1000+(f.id||0)*.43,yaw=(ally?pi:0)+.31+.23*sin(t*1.68)
+    let thrust=0
+    const actor=c.closest('.actor')
     if(tank){
-     const progress=tank.getAnimations()[0]?.effect.getComputedTiming().progress||0
-     const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
-     yaw=.19*sin(t*1.5)+pi*(smooth((progress-.012)/.071)-smooth((progress-.456)/.083))
-    }else if(!c.closest('.actor'))yaw=.88*sin(t*1.35)
-    const frame=render(f,t,yaw,tank?3.3:c.closest(".actor")?.style.transform?.includes("translateX")?8:5)
+     const duration=parseFloat(tank.style.getPropertyValue('--time'))*(tank.classList.contains('floor')?1.8:1)
+     const p=2*pi*(now/1000-parseFloat(tank.style.getPropertyValue('--offset')))/duration
+     const drift=.5-.475*cos(p),lane=parseFloat(tank.style.getPropertyValue('--lane'))
+     const depth=.5+.5*cos(p+.9)
+     const y=tank.classList.contains('floor')?63:lane+4*sin(2*p)
+     tank.style.transform='translate('+drift*(tank.parentNode.clientWidth-tank.offsetWidth)+'px,'+(y*tank.parentNode.clientHeight/100)+'px) scale('+(.85+.24*depth)+')'
+     tank.style.zIndex=String(1+Math.floor(8*depth))
+     yaw=pi*.5+Math.atan(5*sin(p))+.11*sin(1.5*t)
+     thrust=Math.abs(sin(p))
+    }else if(!actor)yaw=1.13*sin(t*.94)
+    else thrust=Math.min(1,Math.abs(parseFloat(actor.style.transform.split('(')[1])||0)/70)
+    const dt=Math.min(.09,Math.max(.001,(now-(c.lastTime||now-16))/1000));c.lastTime=now
+    heading??=yaw;heading+=(yaw-heading)*(1-Math.exp(-dt*10))
+    rate+=(2.9+thrust*(actor?9:2.8)-rate)*(1-Math.exp(-dt*5))
+    phase+=dt*rate
+    const frame=render(f,t,heading,phase/Math.max(.001,t),tank||actor?1:0)
     g.clearRect(0,0,c.width,c.height);g.drawImage(frame.image,0,0,c.width,c.height)
     if(!c.parentNode.classList.contains('rendered'))c.parentNode.classList.add('rendered')
    }

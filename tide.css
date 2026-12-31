@@ -235,3 +235,9 @@ article>.living>.sprite{font-size:10em}
 .duel .actor:has(.rendered):before{content:"";position:absolute;inset:76% 14% 10%;background:radial-gradient(ellipse,#001b32a8,transparent 70%);transform:skewX(-16deg)}
 .duel .actor:has(.rendered){top:6%}
 .duel .actor .living.rendered .sprite{visibility:hidden}
+
+dialog{background:#072838;border:1px solid #c5ad78;color:white;border-radius:1em;max-width:85vw}
+dialog::backdrop{background:#03192ccb}
+.tank button.animal:has(.rendered){animation:none!important;will-change:transform;left:0;top:0}
+.tank button.animal:has(.rendered) b{animation:none}
+.tank:after{pointer-events:none}

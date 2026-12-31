@@ -155,7 +155,7 @@ function landSprite(g,prize,bx,by,ret){
  const bits={0:[7,62],2:[7,63],4:[5,51],6:[6,54],8:[10,61],10:[3,53],12:[6,55],14:[3,52],16:[7,55],18:[6,55],20:[6,55],22:[6,56],24:[6,51],26:[6,52],32:[9,59],34:[6,58],36:[6,59],48:[5,56],49:[5,53],50:[5,55],51:[6,44],52:[12,56],53:[7,53]}
  const [sx,sy,w,h]=rect(id),size=82+128*ret,W=size*w/Math.max(w,h),H=size*h/Math.max(w,h)
  const mouth=bits[id],x=bx,y=by+42
- const model=typeof aqua!=='undefined'&&aqua?.render(prize,performance.now()/1000,.63*Math.sin(ret*9),11)
+ const model=typeof aqua!=='undefined'&&aqua?.render(prize,performance.now()/1000,.63*Math.sin(ret*9),11,0)
  g.save();g.lineCap='round'
  function line(x1,y1,x2,y2,c,width){g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.strokeStyle=c;g.lineWidth=width;g.stroke()}
  line(bx,by+15,x,y-5,'#13313c',3);line(bx,by+15,x,y-5,'#fff',1.5)

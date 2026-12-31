@@ -1,4 +1,4 @@
-const names=['小潮','阿澜','珊珊','北辰'],types=['水','火','冰','龙','机械','雷'],elements=[0,5,3,1,2,1,0,5,3,2,4,4],sky=['晴朗','暴雨','雷暴','大雾'],bonus=[[0,3,11],[1,2,6],[5,7,10],[4,8,9]]
+const names=['小潮','阿澜','珊珊','北辰'],types=['水','火','冰','龙','机械','雷'],elements=[0,5,3,1,2,1,0,5,3,2,4,0],sky=['晴朗','暴雨','雷暴','大雾'],bonus=[[0,3,11],[1,2,6],[5,7,10],[4,8,9]]
 const fresh=()=>({money:60,g:[1,1,1,1,0,0,0],uses:[12,12,12,12],bag:[],pick:0,mat:0,feed:[0,0,0]})
 let world=JSON.parse(localStorage.getItem('tide02')||'null')||{id:0,users:[JSON.parse(localStorage.getItem(key)||'null')||fresh(),fresh(),fresh(),fresh()],market:[],serial:0}
 let s=world.users[world.id],frame,z=0
@@ -16,8 +16,17 @@ for(let p of world.users){
  p.dex??={};p.day??=0;p.bag.forEach(f=>register(p,initFish(f)))
  p.team??=[p.bag[p.pick],...p.bag.filter((_,i)=>i!==p.pick)].filter(Boolean).slice(0,3).map(f=>f.id)
 }
-function save(){localStorage.setItem('tide02',JSON.stringify(world))}
-window.addEventListener('storage',e=>{if(e.key==='tide02')location.reload()})
+let newerSave=false
+function save(){if(!newerSave)localStorage.setItem('tide02',JSON.stringify(world))}
+window.addEventListener('storage',e=>{
+ if(e.key!=='tide02'||newerSave||!e.newValue||JSON.stringify(world)===e.newValue)return
+ newerSave=true
+ const notice=document.createElement('dialog')
+ notice.innerHTML='<p>另一个窗口已更新存档。当前窗口已暂停写入，避免覆盖进度。</p><button>载入最新存档</button>'
+ notice.querySelector('button').onclick=()=>location.reload()
+ notice.oncancel=event=>event.preventDefault()
+ document.body.appendChild(notice);notice.showModal()
+})
 function resetSeason(season){
  if(world.season===season)return
  world.season=season;world.boss=600
