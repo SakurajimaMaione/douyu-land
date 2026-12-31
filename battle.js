@@ -18,12 +18,23 @@ function fight(i){
  window.act=async(a,j)=>{
  if(busy||finished||a===2&&team[index].energy<2||a===3&&(!team[j]||team[j].hp<=0||index===j))return
  busy=true
- if(a===3)index=j
+ if(a===3){index=j;show("换阵 · 接替出战")}
  let p=team[index],f=p.f
- let {skill,dmg,hurt,heal,detail}=exchange(p,enemy,a,field,4+level*2+(i>=4&&!boss?6:0),turn%3===2)
- await clash(a,f,skill,Math.min(en,dmg),en>dmg?hurt:0,turn%3===2,heal)
- busy=false;finished=true
- en=Math.max(0,en-dmg);turn++;if(en)p.hp-=hurt
+ const next={...p},target={...enemy}
+ let {skill,dmg,hurt,heal,detail}=exchange(next,target,a,field,4+level*2+(i>=4&&!boss?6:0),turn%3===2)
+ dmg=Math.min(en,dmg);hurt=en>dmg?Math.min(next.hp,hurt):0
+ const applied=[false,false]
+ function impact(side){
+   if(!applied[side]){
+     applied[side]=true
+     if(side===0){Object.assign(p,next);Object.assign(enemy,target);en-=dmg}
+     else p.hp-=hurt
+   }
+   return {hp:p.hp,max:stats(f).hp,en,total}
+ }
+ await clash(a,f,skill,dmg,hurt,turn%3===2,heal,impact)
+ impact(0);if(hurt)impact(1)
+ busy=false;finished=true;turn++
  if(p.hp<=0)index=team.findIndex(x=>x.hp>0)
  if(boss&&(turn>=5||!en||index<0)){
  world.boss=en;s.damage+=total-en;s.score+=total-en

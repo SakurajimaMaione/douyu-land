@@ -7,7 +7,7 @@ header,footer{z-index:2;background:linear-gradient(#021f36f7,#062843ab 68%,trans
 header>*,footer>*{pointer-events:auto}
 footer{background:linear-gradient(transparent,#00192cc9 37%,#011c30);padding:1.55em .6em .72em;gap:.52em}
 strong,.legend,h2{font-family:STKaiti,KaiTi,"Songti SC",serif;color:#ffebb2;letter-spacing:.08em;text-shadow:0 2px 3px #011b32}
-button,span{border:1px solid #a2dfebad;border-radius:.6em;background:linear-gradient(170deg,#22637b,#0d3c59 67%,#0a334e);box-shadow:inset 0 2px #baf7ff26,inset 0 -3px #06283e70,0 .2em .38em #021b3466;padding:.56em 1em;transition:filter .15s,scale .15s}
+button,header span{border:1px solid #a2dfebad;border-radius:.6em;background:linear-gradient(170deg,#22637b,#0d3c59 67%,#0a334e);box-shadow:inset 0 2px #baf7ff26,inset 0 -3px #06283e70,0 .2em .38em #021b3466;padding:.56em 1em;transition:filter .15s,scale .15s}
 .gold,footer button:last-child{background:linear-gradient(#fff0bb,#f5bf63 68%,#d99b46);box-shadow:inset 0 0 0 2px #fff2bc88,0 .18em .45em #33190666;border-color:#ffefc7;color:#49301b}
 footer button{min-width:7em;border-radius:.45em 1em;padding:.72em 1em}
 .pin{border-radius:1.5em;padding:.54em 1em;border-color:#fff5bc}
@@ -135,3 +135,52 @@ article button.close{background:#092537;color:#f2d29c;border:1px solid #d4ae69;b
 
  article>h2:first-of-type:before{transform:none} article>h2:first-of-type:before,article>h2:first-of-type:after{border:none;box-shadow:none}
 
+#game:not(.boot){background:url(map.jpg) center/cover}
+#game.boot{background:#041c32}
+.cloudBank{pointer-events:none;position:absolute;width:var(--wide);aspect-ratio:1.77;transform:translate(-50%,-50%);filter:drop-shadow(0 .5em .6em #19436c55);background:radial-gradient(ellipse,#f4faffed 18%,#deeff6c2 49%,transparent 73%)}
+.cloudBank:before,.cloudBank:after{content:"";position:absolute;inset:-6%;background:radial-gradient(ellipse 24% 33% at 26% 46%,white 13%,#f1fbffdc 46%,transparent 95%),radial-gradient(ellipse 27% 33% at 48% 30%,white 8%,#effafee0 47%,transparent 93%),radial-gradient(ellipse 31% 35% at 68% 43%,#fff 13%,#edfaffbe 52%,transparent 91%),radial-gradient(ellipse 23% 20% at 80% 60%,#fff 4%,#deecf6c4 46%,transparent 90%),radial-gradient(ellipse 35% 28% at 40% 67%,#fbffffeb 25%,transparent 100%);animation:bank 8s var(--delay) infinite alternate ease-in-out}
+.cloudBank:after{inset:14% -7% -15%;opacity:.84;animation-direction:alternate-reverse;scale:-1 1}
+@keyframes bank{from{translate:-5% 2%}to{translate:5% -4%}}
+#game .pin.mist{border:1px solid #f8faff;background:linear-gradient(#48647b,#243e58);color:white;padding:.44em .8em;border-radius:.8em;box-shadow:0 .2em .6em #25456761;text-shadow:0 1px 2px #13283d;line-height:1.25}
+.pin.mist:before,.pin.mist:after{display:none}
+.pin.mist small{display:block;font-size:.77em;color:#ffe5a9;margin:.23em 0 0}
+.mist i{display:inline-block;position:relative;width:.72em;height:.55em;background:#ffdea0;border-radius:.12em;margin-right:.38em}
+.mist i:before{content:"";position:absolute;left:12%;bottom:70%;width:48%;height:84%;border:.11em solid #ffdea0;border-radius:.4em .4em 0 0}
+.lineup{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35em}
+.lineup button{display:flex;align-items:center;justify-content:center;gap:.48em;min-height:4.8em;font-size:.86em;padding:.3em;white-space:normal}
+.lineup .sprite{font-size:3.45em;flex:none}
+.lineup span{font-size:.88em;text-align:left;line-height:1.6}
+.onDuty{background:#ffdfa1;color:#132f40;padding:.18em .35em;border-radius:.25em;font-size:.83em}
+.crewRow>div{flex:1;text-align:left;font-size:.9em}
+.crewRow aside{max-width:29%;font-size:.89em}
+.crewRow small{line-height:1.55}
+.tank button.animal.portrait{position:absolute;top:var(--lane);width:9em;height:auto;min-width:0;padding:0;margin:0;border:none;box-shadow:none;background:none;font-size:.86em;animation:patrol var(--time) var(--offset) infinite linear;z-index:1}
+.tank button.animal.floor{top:61%;animation-duration:36s}
+.tank button.animal.driftAnimal{animation-duration:30s}
+.animal span,.animal b{display:block}
+.animal span{animation:face var(--time) var(--offset) infinite linear}
+.floor span{animation-duration:36s}.driftAnimal span{animation-duration:30s}
+.animal b{animation:hoverFish 3.5s var(--offset) infinite ease-in-out}
+.tank .animal .sprite{font-size:5.4em;transform-origin:32% 52%;animation:gill 1.65s var(--offset) ease-in-out infinite}
+.tank .driftAnimal .sprite{animation:pulseBell 2.6s infinite}
+.tank .floor b{animation-duration:6s}
+.tank .animal small{display:block;margin:auto;background:#05283c87;border-radius:1em;padding:.12em .3em;color:white;text-shadow:0 1px 2px #012031}
+@keyframes patrol{0%,9%,100%{left:2%}44%,55%{left:80%}}
+@keyframes face{0%,3%,49%,100%{transform:scaleX(1)}6%,46%{transform:scaleX(-1)}}
+@keyframes hoverFish{50%{transform:translateY(-.45em) rotate(3deg)}}
+@keyframes gill{50%{transform:scale(1.035,.96) skewY(2deg)}}
+@keyframes pulseBell{50%{transform:translateY(-.14em) scale(.86,1.1)}}
+@media(prefers-reduced-motion:reduce){.cloudBank:before,.cloudBank:after,.tank .animal *{animation:none!important}}
+
+.crewRow aside{display:block}
+#game .lineup button.gold b{color:#462806}
+#game .tank button.animal{line-height:1;max-width:18%}
+.tank .animal small{opacity:0;transition:opacity .18s}
+.tank .animal:is(:hover,:focus-visible) small{opacity:1}
+.tank .animal:is(:hover,:focus-visible){animation-play-state:paused}
+.tank .animal span{padding:0;background:none;border:0;box-shadow:none}
+.tank:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 25% 45%,transparent 1px,#caf9ff88 2px,transparent 3px) 0 0/9em 7em,radial-gradient(circle at 68% 27%,#caffff88 1px,transparent 2px) 0 0/6em 5em;animation:pearls 9s linear infinite}
+@keyframes pearls{to{background-position:2em -14em,-1em -15em}}
+#game .cloudBank{border:none;box-shadow:none;padding:0;opacity:.95;filter:drop-shadow(0 .55em .45em #19436c55) url(#cloudEdge)}
+@media(prefers-reduced-motion:reduce){.tank:before{animation:none}}
+#game .tank .animal:is(:hover,:focus-visible){z-index:3;animation-play-state:paused} #game .tank .animal:is(:hover,:focus-visible) span{animation-play-state:paused}

@@ -69,7 +69,7 @@ function gate(i){
 function pay(i){return i===7?27:i===6?21:[0,12,17,24][tier[i]]}
 function pin(x,i){
  const fog=gate(i)
- return '<button style="left:'+pos[i][0]+'%;top:'+pos[i][1]+'%;--lag:-'+i*.77+'s" class="pin '+(fog?'mist':i===0?'gold':'')+'" onclick="spot('+i+')" aria-label="'+x+(fog?'，未开启，'+fog:'')+'">'+(fog?'◇ ':i===7?'⚓ ':'')+x+'</button>'
+ return (fog?'<span class="cloudBank" style="left:'+pos[i][0]+'%;top:'+pos[i][1]+'%;--delay:-'+i*1.7+'s;--wide:'+([8,9,10].includes(i)?20:25)+'%"></span>':'')+'<button style="left:'+pos[i][0]+'%;top:'+pos[i][1]+'%;--lag:-'+i*.77+'s" class="pin '+(fog?'mist':i===0?'gold':'')+'" onclick="spot('+i+')" aria-label="'+x+(fog?'，未开启，'+fog:'')+'">'+(fog?'<i aria-hidden="true"></i>':i===7?'⚓ ':'')+x+(fog?'<small>未开放 · Lv.'+requirement(i)+'</small>':'')+'</button>'
 }
 function locked(i){
  const missing=gear.slice(0,4).map((n,j)=>s.g[j]<tier[i]?n+' Lv.'+s.g[j]:'').filter(Boolean)
@@ -112,7 +112,7 @@ function eventPage(){
 function choose(v){if(!voyage().event?.won)return;resolveEvent(v);port(v?'观测完成 · 经验 +15，原料 +3':'打捞完成 · 金币 +18，香饵已补给')}
 function journal(){
  const l=voyage()
- panel(levelLine(),btn('新手指南','guide()')+btn('渔港委托','port()','gold')+btn('重温开场','home();opening(true)')+'<p>每次成功 +10 XP，高级水域另 +3，精准收竿再 +2。每 30 XP 升级。<br>史诗 +6 金币，传说 +12，首次点亮 +8，亲手点亮地区最后一种 +25。<br>青溪河可免费借用钓具。奇遇记录 · '+(l.records.join(' / ')||'再成功捕获 '+Math.max(0,l.next-l.count)+' 次')+'</p>'+zones.map((x,i)=>'<div class=row>'+x+'　'+roster[i].filter(n=>s.dex[n]).length+'/'+roster[i].length+'<b>'+(gate(i)||'基础收益 '+pay(i)+' 金币')+'</b>'+btn(gate(i)?'查看':'出发','spot('+i+')')+'</div>').join(''))
+ panel(levelLine(),btn('新手指南','guide()')+btn('渔港委托','port()','gold')+btn('重温开场','opening(true)')+'<p>每次成功 +10 XP，高级水域另 +3，精准收竿再 +2。每 30 XP 升级。<br>史诗 +6 金币，传说 +12，首次点亮 +8，亲手点亮地区最后一种 +25。<br>青溪河可免费借用钓具。奇遇记录 · '+(l.records.join(' / ')||'再成功捕获 '+Math.max(0,l.next-l.count)+' 次')+'</p>'+zones.map((x,i)=>'<div class=row>'+x+'　'+roster[i].filter(n=>s.dex[n]).length+'/'+roster[i].length+'<b>'+(gate(i)||'基础收益 '+pay(i)+' 金币')+'</b>'+btn(gate(i)?'查看':'出发','spot('+i+')')+'</div>').join(''))
 }
 function result(ok,target,prize,perfect=false){
  const f=ok?(prize||rollCatch(target)):null
@@ -125,14 +125,15 @@ function result(ok,target,prize,perfect=false){
  panel((before<rank()?'升级 · Lv.'+rank()+'　':'')+(perfect?'精准收竿':'捕获成功'),arrival(f)+'<h2>'+desc(f)+' · '+f.size+' cm</h2><p>金币 +'+a.coins+'　经验 +'+a.xp+'　原料 +'+(2+f.r)+(a.first?'　首次发现':'')+(a.book?'　区域收集完成':'')+'</p>'+(voyage().event?btn('奇遇 · '+s.log.event.title,'eventPage()','gold'):'')+btn(notices(),'port()')+btn('继续捕捞','spot('+z+')',voyage().event?'':'gold')+btn('管理伙伴','manage(s.bag.length-1)'))
 }
 function opening(force=false){
- if(!force&&matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ if(!force&&matchMedia('(prefers-reduced-motion: reduce)').matches)return home()
+ game.classList?.add('boot');game.innerHTML=''
  const layer=document.createElement('div')
  layer.className='prologue'
  layer.innerHTML='<canvas width="1120" height="630"></canvas><div class="legend"><small>万　潮　群　岛</small>斗鱼大陆</div><button>跳过 ›</button>'
  game.appendChild(layer)
  const c=layer.firstChild.getContext('2d'),start=performance.now()
  let id
- function end(){cancelAnimationFrame(id);layer.remove()}
+ function end(){cancelAnimationFrame(id);layer.remove();home()}
  layer.querySelector('button').onclick=end
  function draw(now){
  if(!layer.isConnected)return

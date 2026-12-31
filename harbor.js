@@ -2,7 +2,12 @@ const names=['小潮','阿澜','珊珊','北辰'],types=['水','火','冰','龙'
 const fresh=()=>({money:60,g:[1,1,1,1,0,0,0],uses:[12,12,12,12],bag:[],pick:0,mat:0,feed:[0,0,0]})
 let world=JSON.parse(localStorage.getItem('tide02')||'null')||{id:0,users:[JSON.parse(localStorage.getItem(key)||'null')||fresh(),fresh(),fresh(),fresh()],market:[],serial:0}
 let s=world.users[world.id],frame,z=0
+function aptitude(f){
+ if(f.id==null)return [0,0]
+ return [f.force??((f.id*7+f.size)%4),f.vigor??((f.id*5+f.size*3)%8)]
+}
 function initFish(f){
+ if(!f.id){f.force=Math.floor(Math.random()*4);f.vigor=Math.floor(Math.random()*8)}
  if(!f.id)Object.assign(f,{id:++world.serial,size:15+Math.floor(Math.random()*86),nature:Math.floor(Math.random()*2),gift:Math.floor(Math.random()*2),growth:1+Math.floor(Math.random()*3),evo:false})
  return f
 }
@@ -24,16 +29,46 @@ function resetSeason(season){
 function captains(){panel('本地港口 · 切换船长','<p>同一浏览器轮流游玩，独立保存鱼箱、装备和金币。共享集市、鱼王与赛季榜。</p>'+world.users.map((p,i)=>'<div class=row>'+names[i]+'　伙伴 '+p.bag.length+'　金币 '+p.money+btn(i===world.id?'当前船长':'切换至'+names[i],'world.id='+i+';s=world.users[world.id];z=0;home()',i===world.id?'gold':'')+'</div>').join(''))}
 const weather=()=>s.day%4
 function forecast(){panel('气象台 · '+sky[weather()],'<p>每次出钓结算或休息后天气轮换。适宜天气使传说概率增加 12 个百分点。</p>'+sky.map((x,i)=>'<div class=row><b>'+(weather()===i?'● ':'')+x+'</b>'+bonus[i].map(j=>zones[j]).join('　')+'</div>').join('')+btn('休息到下一时段','s.day++;forecast()')+btn('水生图鉴','atlas()','gold'))}
-function tank(){let list=s.bag.filter(f=>f.display);panel('水族馆 · '+list.length+' / 6','<div class="tank skin'+(voyage().theme||0)+'">'+list.map((f,i)=>'<div style="top:'+[4,38,68,19,52,3][i]+'%;animation-delay:-'+[1,6,3,10,14,17][i]+'s">'+fish(f)+'<br>'+f.name+' '+f.size+'cm</div>').join('')+'</div>'+themes()+btn('鱼箱管理展示','box()')+btn('图鉴','atlas()'))}
+function tank(){
+ const list=s.bag.filter(f=>f.display)
+ const animals=list.map((f,i)=>{
+ const kind=/蟹|螺/.test(f.name)?'floor':/水母|天使/.test(f.name)?'driftAnimal':'cruise'
+ const lane=[10,43,24,4,55,35][i],time=[17,22,19,23,16,21][i]
+ return '<button class="animal portrait '+kind+'" style="--lane:'+lane+'%;--time:'+time+'s;--offset:-'+[3,13,6,18,1,16][i]+'s" onclick="manage('+s.bag.indexOf(f)+')"><span><b>'+fish(f)+'</b></span><small>'+f.name+' · '+f.size+'cm</small></button>'
+ }).join('')
+ panel('水族馆 · '+list.length+' / 6','<div class="tank skin'+(voyage().theme||0)+'">'+(animals||'<p>从鱼箱选择伙伴，点击「放入水族馆」</p>')+'</div>'+themes()+btn('鱼箱管理展示','box()')+btn('图鉴','atlas()'))
+}
 function desc(f){return (f.evo?['★ 潮灵·','烈潮·','守礁·'][f.branch||0]:'')+f.name+' Lv.'+f.lv+' · '+types[elements[f.z]]+' · '+['普通','史诗','传说'][f.r]+(f.r===2?' ✦ '+skills[f.z%4]:'')}
-function stats(f){return {hp:43+f.lv*(6+f.growth)+f.r*9+Math.floor(f.size/8)+8*f.nature+10*f.gift+pathBonus(f)[0]*Number(f.evo),atk:8+2*f.lv+3*f.r+2*(1-f.nature)+2*(1-f.gift)+pathBonus(f)[1]*Number(f.evo)}}
-function traits(f){return f.size+'cm · '+['勇敢','沉稳'][f.nature]+' · '+['利齿','厚鳞'][f.gift]+' · 成长 '+ '★'.repeat(f.growth)+'<br>生命 '+stats(f).hp+'　攻击 '+stats(f).atk}
-function box(){
- panel('鱼箱 · '+s.bag.length+'/'+(s.g[4]?40:4),btn('收购站','depot()')+btn('饲料工坊','craft()')+btn('水族馆','tank()')+btn('图鉴','atlas()')+btn('扩容','shop()')+'<p>队伍 '+s.team.length+'/3　'+s.team.map(id=>s.bag.find(f=>f.id===id).name).join(' → ')+'</p>'+(s.bag.map((f,i)=>'<div class=row>'+fish(f)+'<div>'+desc(f)+'<small>'+traits(f)+'</small></div>'+btn('管理','manage('+i+')',s.team.includes(f.id)?'gold':'')+'</div>').join('')||btn('去钓鱼','spot(0)')))
+function stats(f){return {hp:43+aptitude(f)[1]+f.lv*(6+f.growth)+f.r*9+Math.floor(f.size/8)+8*f.nature+10*f.gift+pathBonus(f)[0]*Number(f.evo),atk:8+aptitude(f)[0]+2*f.lv+3*f.r+2*(1-f.nature)+2*(1-f.gift)+pathBonus(f)[1]*Number(f.evo)}}
+function traits(f){return f.size+'cm · '+['勇敢','沉稳'][f.nature]+' · '+['利齿','厚鳞'][f.gift]+' · 成长 '+ '★'.repeat(f.growth)+'<br>攻击 '+stats(f).atk+'　生命 '+stats(f).hp+'　｜　资质　攻 +'+aptitude(f)[0]+'　血 +'+aptitude(f)[1]}
+const slotNames=['首发','二号位','三号位']
+function deploy(i,k){
+ const f=s.bag[i];if(!f)return box()
+ const old=s.team.indexOf(f.id)
+ if(old<0)s.team[Math.min(k,s.team.length)]=f.id
+ else if(k<s.team.length)[s.team[old],s.team[k]]=[s.team[k],s.team[old]]
+ else s.team.push(...s.team.splice(old,1))
+ box()
+}
+function box(pick=-1){
+ const slots=slotNames.map((label,k)=>{
+  const f=s.bag.find(x=>x.id===s.team[k])
+  return btn('<b>'+label+'</b>'+(f?fish(f)+'<span>'+f.name+'<br>Lv.'+f.lv+' · 攻'+stats(f).atk+' 血'+stats(f).hp+'</span>':'＋ 选择伙伴'),'box('+(pick===k?-1:k)+')',pick===k?'gold':'')
+ }).join('')
+ const rows=s.bag.map((f,i)=>{
+  const k=s.team.indexOf(f.id)
+  let action=pick>=0?(k===pick?btn('移出队伍','join('+i+')'):btn(k>=0?'换位':s.team[pick]?'替换':'上阵','deploy('+i+','+pick+')','gold')):k>=0?(k?btn('设为首发','deploy('+i+',0)'):'')+btn('离队','join('+i+')'):btn(s.team.length<3?'上阵':'替换队员','chooseSlot('+i+')','gold')
+  return '<div class="row crewRow">'+fish(f)+'<div>'+(k>=0?'<b class="onDuty">出战 · '+slotNames[k]+'</b> ':'')+desc(f)+'<small>'+traits(f)+'</small></div><aside>'+action+btn('管理','manage('+i+')')+'</aside></div>'
+ }).join('')
+ panel('鱼箱 · '+s.bag.length+'/'+(s.g[4]?40:4),'<div class="lineup">'+slots+'</div><p>'+(pick<0?'点位置替换或交换伙伴　·　资质上限为攻击 +3、生命 +7':'正在调整「'+slotNames[pick]+'」　再点该位置取消，空位按顺序补齐')+'</p>'+btn('收购站','depot()')+btn('饲料工坊','craft()')+btn('水族馆','tank()')+btn('图鉴','atlas()')+btn('扩容','shop()')+(rows||btn('去钓鱼','spot(0)')))
+}
+function chooseSlot(i){
+ if(s.team.length<3)return deploy(i,s.team.length)
+ panel('选择替换位置 · '+s.bag[i].name,'<div class="lineup">'+s.team.map((id,k)=>{const f=s.bag.find(x=>x.id===id);return btn(slotNames[k]+fish(f)+f.name,'deploy('+i+','+k+')')}).join('')+'</div>'+btn('取消','box()'))
 }
 function manage(i){
  let f=s.bag[i],inTeam=s.team.includes(f.id),can=f.z<8||f.z===11
- panel(desc(f),fish(f)+'<p><b>'+(f.relic?'奇遇 · '+f.relic+'　':'')+talent(f)+'</b>　'+passiveDetail(f)+'<br>'+traits(f)+'</p>'+btn(inTeam?'离队':s.team.length===3?'替换末位':'入队','join('+i+')')+(inTeam?btn('设为首发','s.team=[ '+f.id+',...s.team.filter(x=>x!=='+f.id+')];box()'):'')+(can?btn('喂养','craft('+i+')','gold'):'特殊种不可喂养')+(f.display||s.bag.filter(x=>x.display).length<6?btn(f.display?'移出水族馆':'放入水族馆','s.bag['+i+'].display=!s.bag['+i+'].display;tank()'):'展位已满')+'<p>'+(f.evo?'已进化 · 攻击 +'+pathBonus(f)[1]+'，生命 +'+pathBonus(f)[0]:can&&f.lv>=5&&s.money>=40?btn('进化 · 40 金币','evolve('+i+')','gold'):can?'达到 5 级并准备 40 金币可进化':'特殊种保持原形')+'</p>'+btn('返回鱼箱','box()')+btn('上架','sell('+i+')')+btn('放流','releaseFish('+i+')'))
+ panel(desc(f),fish(f)+'<p><b>'+(f.relic?'奇遇 · '+f.relic+'　':'')+talent(f)+'</b>　'+passiveDetail(f)+'<br>'+traits(f)+'</p>'+btn(inTeam?'离队':s.team.length===3?'替换队员':'入队',(inTeam?'join(':'chooseSlot(')+i+')')+(inTeam?btn('设为首发','s.team=[ '+f.id+',...s.team.filter(x=>x!=='+f.id+')];box()'):'')+(can?btn('喂养','craft('+i+')','gold'):'特殊种不可喂养')+(f.display||s.bag.filter(x=>x.display).length<6?btn(f.display?'移出水族馆':'放入水族馆','s.bag['+i+'].display=!s.bag['+i+'].display;tank()'):'展位已满')+'<p>'+(f.evo?'已进化 · 攻击 +'+pathBonus(f)[1]+'，生命 +'+pathBonus(f)[0]:can&&f.lv>=5&&s.money>=40?btn('进化 · 40 金币','evolve('+i+')','gold'):can?'达到 5 级并准备 40 金币可进化':'特殊种保持原形')+'</p>'+btn('返回鱼箱','box()')+btn('上架','sell('+i+')')+btn('放流','releaseFish('+i+')'))
 }
 function join(i){let id=s.bag[i].id;s.team=s.team.includes(id)?s.team.filter(x=>x!==id):[...s.team.slice(0,2),id];box()}
 function removeFish(i){let f=s.bag.splice(i,1)[0];s.team=s.team.filter(id=>id!==f.id);f.display=false;return f}

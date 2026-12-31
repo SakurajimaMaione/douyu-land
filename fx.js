@@ -1,7 +1,7 @@
 function arena(f,enemy,hp,en,total,m,type,level,site){
  return '<div class=hud><div>'+desc(f)+'<br><progress value='+hp+' max='+stats(f).hp+'></progress> '+hp+'</div><b>×'+m+'</b><div>'+enemy.name+' · '+types[type]+' Lv.'+level+'<br><progress value='+en+' max='+total+'></progress> '+en+'</div></div><div class=arena style="background-image:linear-gradient(#01304b55,#012441bf),url(shore'+(site>>2)+'.jpg);background-size:100% 100%,200% 200%;background-position:center,'+(site%2*100)+'% '+(site%4>1?100:0)+'%"><div class="current sea'+site+'">'+Array.from({length:18},(_,i)=>'<em style="left:'+((i*37)%100)+'%;animation-delay:-'+i*.78+'s;animation-duration:'+(3+i%6)+'s"></em>').join('')+'</div><div class="actor ally">'+fish(f)+'</div><div class="actor rival">'+fish(enemy)+'</div><canvas width=1100 height=280></canvas></div>'
 }
-async function clash(a,f,skill,dmg,hurt,heavy,heal){
+async function clash(a,f,skill,dmg,hurt,heavy,heal,impact){
  const el=document.querySelector('.arena'),[left,right]=el.querySelectorAll('.actor'),c=el.querySelector('canvas'),g=c.getContext('2d')
  const buttons=[...el.parentElement.querySelectorAll('button')]
  buttons.forEach(b=>b.disabled=true)
@@ -9,6 +9,12 @@ async function clash(a,f,skill,dmg,hurt,heavy,heal){
  const color=['#77ffad','#71eaff','#b4ffff','#ffe051'][skill]||'#35cfff'
  const label=['冲撞','防守',skill<0?'激流':skills[skill],'换阵'][a]
  const start=performance.now()
+ const hud=el.previousElementSibling
+ function hpAt(slot,hp,max){
+   const bar=hud.querySelectorAll('progress')[slot]
+   bar.max=max;bar.value=hp;bar.nextSibling.textContent=' '+hp
+ }
+ let hit=false,counter=false
  function stroke(pts,col,w){g.strokeStyle=col;g.lineWidth=w;g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke()}
  function word(text,x,y,col,size=36){g.textAlign='center';g.font='900 '+size+'px Microsoft YaHei';g.lineWidth=6;g.strokeStyle='#06213c';g.strokeText(text,x,y);g.fillStyle=col;g.fillText(text,x,y)}
  function burst(x,t,col,amount){
@@ -28,8 +34,10 @@ async function clash(a,f,skill,dmg,hurt,heavy,heal){
  return new Promise(resolve=>{
  function tick(now){
  let ms=(now-start)*(matchMedia('(prefers-reduced-motion: reduce)').matches?3:1),p=ms/710,q=(ms-670)/660
+ if(!hit&&p>=.53){hit=true;const v=impact(0);hpAt(1,v.en,v.total);hpAt(0,v.hp,v.max)}
+ if(!counter&&hurt&&q>=.53){counter=true;const v=impact(1);hpAt(0,v.hp,v.max)}
  g.clearRect(0,0,1100,280);g.lineCap='round';g.shadowBlur=12;g.shadowColor=color
- move(left,p,1,a===0,(q-.53)*3);move(right,q,-1,hurt>0,dmg?(p-.53)*3:0)
+ move(left,p,1,a===0,hurt?(q-.53)*3:0);move(right,q,-1,hurt>0,dmg?(p-.53)*3:0)
  if(p<1)word(label,550,55,color)
  if(a===2&&p<.87){
  let x=305+Math.min(1,p/.53)*535
