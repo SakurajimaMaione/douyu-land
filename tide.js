@@ -105,7 +105,7 @@ function eventPage(){
  if(!e)return port()
  const story=['金色鱼群逆着晨光越过浅滩，水草间挂着一只旧渔篓。','湖面忽然平静，沉船的桅杆和鱼群一起浮出水面。','芦苇间亮起成片萤火，水下的虾群正向岸边聚集。','泉眼涌出暖流，一群幼鱼正在浮木下躲避急流。','极光掠过裂开的冰面，蓝光下浮出一枚冰封的漂流瓶。','火山灰落入水中，发红的浮石下藏着逃离热流的虾群。','鲸尾掀起白浪，成群的小鱼把一只货箱推到船边。','声呐响了三次。巨大的黑影从潜艇底部掠过，海床上露出一处残骸。','退潮的礁石上显出巨爪的印迹，潮池里闪着金光。','流星坠入云湖，银色鱼群在涟漪间围成圆环。','浮标正在发出断续的信号，一群机械鱼在原地打转。','沙暴过后泉水上涨，鱼群正游向沙丘间的新河道。']
  const [title,guide,target]=episodes[e.zone],full=s.bag.length>=(s.g[4]?40:4)
- const card='<div class="lakecard wonder" style="background-image:url(shore'+(e.zone>>2)+'.jpg);background-position:'+(e.zone%2*100)+'% '+(e.zone%4>1?100:0)+'%">'+fish({name:target})+'</div>'
+ const card='<div class="lakecard wonder" style="background-image:url(shore'+(e.zone>>2)+'.jpg);background-position:'+(e.zone%2*100)+'% '+(e.zone%4>1?100:0)+'%">'+arrival({name:target,r:1})+'</div>'
  if(e.won)return panel('捕获成功 · '+target,card+'<p>三选一 · 史诗伙伴自带奇遇印记，关闭后保留领取资格。</p>'+btn(full?'鱼箱已满 · 先整理':'收留 '+target,full?'box()':'collectQuest()','gold')+btn('观测 · 15 XP 和 3 原料','choose(true)')+btn('打捞 · 18 金币和 1 香饵','choose(false)'))
  panel(zones[e.zone]+' · '+e.title,card+'<p>'+story[e.zone]+'</p><b>'+guide+'</b><p>36 秒 · 可重试 · 不耗钓具和香饵</p>'+btn('开始捕捉 · '+target,'runQuest()','gold')+btn('暂回渔港','port()'))
 }
@@ -122,7 +122,7 @@ function result(ok,target,prize,perfect=false){
  if(!ok)return panel('鱼游走了','<p>'+(z===7?'瞄准鱼头前方约一个身位。':'先点绿区提竿，再点水面切换收松。红区前松线，回到中间再收。')+'</p>'+btn('再试一次','spot('+z+')'))
  const before=rank();initFish(f)
  const a=learn(f,perfect);s.day++;register(s,f);if(s.team.length<3)s.team.push(f.id);s.bag.push(f)
- panel((before<rank()?'升级 · Lv.'+rank()+'　':'')+(perfect?'精准收竿':'捕获成功'),fish(f)+'<h2>'+desc(f)+' · '+f.size+' cm</h2><p>金币 +'+a.coins+'　经验 +'+a.xp+'　原料 +'+(2+f.r)+(a.first?'　首次发现':'')+(a.book?'　区域收集完成':'')+'</p>'+(voyage().event?btn('奇遇 · '+s.log.event.title,'eventPage()','gold'):'')+btn(notices(),'port()')+btn('继续捕捞','spot('+z+')',voyage().event?'':'gold')+btn('管理伙伴','manage(s.bag.length-1)'))
+ panel((before<rank()?'升级 · Lv.'+rank()+'　':'')+(perfect?'精准收竿':'捕获成功'),arrival(f)+'<h2>'+desc(f)+' · '+f.size+' cm</h2><p>金币 +'+a.coins+'　经验 +'+a.xp+'　原料 +'+(2+f.r)+(a.first?'　首次发现':'')+(a.book?'　区域收集完成':'')+'</p>'+(voyage().event?btn('奇遇 · '+s.log.event.title,'eventPage()','gold'):'')+btn(notices(),'port()')+btn('继续捕捞','spot('+z+')',voyage().event?'':'gold')+btn('管理伙伴','manage(s.bag.length-1)'))
 }
 function opening(force=false){
  if(!force&&matchMedia('(prefers-reduced-motion: reduce)').matches)return
@@ -197,3 +197,8 @@ function collectQuest(){
  if(!e||!e.won||s.bag.length>=(s.g[4]?40:4))return box()
  const f=catchRelic(e);register(s,f);if(s.team.length<3)s.team.push(f.id);save();manage(s.bag.length-1)
 }
+
+function arrival(f){
+ return f.r?'<div class="reveal '+(f.r===2?'rareGold':'')+'"><span>'+(f.r===2?'传 说 降 临':'史 诗 现 身')+'</span>'+fish(f)+'</div>':fish(f)
+}
+

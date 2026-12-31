@@ -90,8 +90,32 @@ function waterside(view=false,se=s.weather,w=weather()){
  }
  if(w===3||z===3){g.globalAlpha=w===3?(deep?.26:inside?.2:.52):.22;for(let j=0;j<8;j++)glow((j*207+t*22)%1550-200,240+60*sin(t*.45+j),320,'#def7ff');g.globalAlpha=1}
  if(!deep&&!inside&&z!==4&&(w===1||w===2)){
- for(let j=0;j<230;j++){let x=(j*317+2000-t*150%1300)%1300-100,y=(j*191+t*780)%650;line(x,y,x-5,y+21,'#d1edff9c',1.4)}
- for(let j=0;j<42;j++){let p=(j*.39+t*1.8)%1;g.globalAlpha=1-p;ellipse(j*157%1120,370+j*97%250,2+19*p,1+5*p,'#e1faffaa',0,true)}g.globalAlpha=1
+ const horizon=[365,347,368,375,360,381,342,350,392,364,360,369][z]
+ const rand=n=>{let v=sin(n*57.32)*43758.55;return v-Math.floor(v)}
+ g.save()
+ let haze=g.createLinearGradient(0,100,0,horizon+100)
+ haze.addColorStop(0,'#9bc6db00');haze.addColorStop(.74,'#b5d2dd42');haze.addColorStop(1,'#a2d8eb00')
+ paint(haze)
+ for(let i=1;i<=(w===2?360:290);i++){
+   let d=(i%3+rand(i))/3,cycle=t*(.72+d*.51)+rand(i+23),seed=i+731*Math.floor(cycle),size=rand(seed+333)
+   let y=horizon+(626-horizon)*d*d,x=28+rand(seed)*(1064-170*(1-d))+85*(1-d)
+   if(z===0 && (x<162+Math.max(0,y-445)*1.24 || x>1040 && y<391))continue
+   if(z!==6 && z!==0 && (x<112 || x>1010))continue
+   let p=cycle%1,slant=.11+.08*sin(t*1.6)+.035*d
+   if(p<.64){
+    let dist=(.64-p)*(680+d*560),len=Math.min(dist,4+d*d*27+size*5)
+    if(dist>y+len)continue
+    g.globalAlpha=.13+.31*d+.09*size
+    line(x+dist*slant,y-dist,x+(dist-len)*slant,y-dist+len,'#d6f5ff',.55+d*d*1.55)
+   }else{
+    let u=(p-.64)/.36,R=(4+d*17)*(1+size)*Math.sqrt(u),H=R*(.13+.15*d)
+    g.lineWidth=.6+d;g.globalAlpha=(1-u)*(.32+d*.6)
+    ellipse(x,y+1,R,H,'#082c49',0,true);ellipse(x,y,R,H,'#d1f7ff',0,true)
+    if(u>.23)ellipse(x,y,R*.58,H*.58,'#b0e9ff99',0,true)
+    if(u<.32&&d>.4)for(let a of [-1,1])ellipse(x+a*u*22*d,y-Math.sin(u*9.8)*(3+size*7)*d,d,2*d,'#eeffff')
+   }
+ }
+ g.restore()
  }
  if(inside){for(let j=0;j<35;j++)line(160+j*24,70,160+j*24,78+18*sin(j+t*(w+1)),['#adffe0','#89dcff','#e9abff','#ffffff'][w])}
  if(!deep)for(let j=0;j<72;j++){
@@ -99,7 +123,7 @@ function waterside(view=false,se=s.weather,w=weather()){
  ellipse(x,y,a*12,.9,'#fffcd4aa')
  }
  let dry=[4,5,6,7,10,11].includes(z)
- for(let i=0;i<(se===3?105:50);i++){
+ for(let i=0;i<((w===1||w===2)&&!deep&&!inside?4:se===3?105:50);i++){
  let x=(i*359+t*(w===1?55:22)+sin(i+t)*17)%1160-20,y=(i*137+t*(deep?-14:se===1?11:42)%700+700)%700-35
  let color=['#ffb7d8','#fffca0','#ff9630','#ffffff'][se]
  g.globalAlpha=.62+.33*sin(i+t*2)
@@ -181,5 +205,7 @@ function waterside(view=false,se=s.weather,w=weather()){
  }
  frame=requestAnimationFrame(loop)
 }
+
+
 
 

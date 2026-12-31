@@ -17,6 +17,15 @@ function rect(id){
 }
 function fish(f){
  let name=f.name||roster[f.z][0],id=art[name]+(f.evo&&!(art[name]>=48&&art[name]<=54)?1:0)
+ if(f.evo&&f.branch){
+  const i=[0,2,4,6,8,10,12,14,16,18,20,22,24,26,32,34,36,38,40,42,44,46,56,58,60,62,28,30].indexOf(art[name])
+  if(i>=0){
+   const sheet=Math.floor(i/7),k=i%7*2+f.branch-1,r=k>>2,c=k%4
+   const X=[[0,310,625,938,1254],[0,313,627,940,1254],[0,313,629,936,1254],[0,314,628,943,1263]][sheet],Y=[[0,300,605,914,1254],[0,292,609,916,1254],[0,302,618,913,1254],[0,307,618,936,1246]][sheet]
+   let w=X[c+1]-X[c],h=Y[r+1]-Y[r],m=Math.max(w,h)
+   return '<i class="sprite crest" role="img" aria-label="'+name+'" style="width:1em;height:1em"><i style="left:'+(m-w)*50/m+'%;top:'+(m-h)*50/m+'%;width:'+100*w/m+'%;height:'+100*h/m+'%;background-image:url(art'+(4+sheet)+'.png);background-size:'+100*X[4]/w+'% '+100*Y[4]/h+'%;background-position:'+100*X[c]/(X[4]-w)+'% '+100*Y[r]/(Y[4]-h)+'%"></i></i>'
+  }
+ }
  let [x,y,w,h]=rect(id),size=Math.max(w,h)
  return '<i class="sprite branch'+(f.branch||0)+'" role="img" aria-label="'+name+'" style="width:1em;height:1em"><i style="'+(id===54?'clip-path:polygon(10% 0,100% 0,100% 100%,0 100%,0 38%,10% 28%);':'')+'left:'+((size-w)/2/size*100)+'%;top:'+((size-h)/2/size*100)+'%;width:'+w/size*100+'%;height:'+h/size*100+'%;background-image:url(art'+(id>>4)+'.png);background-size:'+1254/w*100+'% '+1254/h*100+'%;background-position:'+x/(1254-w)*100+'% '+y/(1254-h)*100+'%"></i></i>'
 }
@@ -26,7 +35,7 @@ function atlas(zone=-1){
 }
 function preview(k){
  let n=catalog[k],z=roster.findIndex(a=>a.includes(n)),fixed=z>=8&&z<=10
- panel(n+' · '+types[elements[z]],'<div class=compare><div>'+fish({name:n})+'<br>'+(fixed?'特殊种 · 固定形态':'初始形态')+'</div>'+(fixed?'':'<b>→</b><div>'+fish({name:n,evo:true})+'<br>潮灵形态</div>')+'</div><p>'+zones[z]+'　'+(bio[n]||habitats[z])+'<br>'+(s.dex[n]?'最大记录 '+s.dex[n]+' cm':'尚未发现')+'</p>'+btn('返回图鉴','atlas('+z+')')+btn('前往捕捉','spot('+z+')','gold'))
+ panel(n+' · '+types[elements[z]],'<div class=compare><div>'+fish({name:n})+'<br>'+(fixed?'特殊种 · 固定形态':'初始形态')+'</div>'+(fixed?'':'<b>→</b><div>'+fish({name:n,evo:true,branch:1})+'<br>烈潮 · 强攻</div><div>'+fish({name:n,evo:true,branch:2})+'<br>守礁 · 坚守</div>')+'</div><p>'+zones[z]+'　'+(bio[n]||habitats[z])+'<br>'+(s.dex[n]?'最大记录 '+s.dex[n]+' cm':'尚未发现')+'</p>'+btn('返回图鉴','atlas('+z+')')+btn('前往捕捉','spot('+z+')','gold'))
 }
 function evolve(i,b){
  const f=s.bag[i]
