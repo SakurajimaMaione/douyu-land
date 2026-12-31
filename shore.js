@@ -15,7 +15,7 @@ function waterside(view=false,se=s.weather,w=weather()){
  const school=['灯笼鱼','黑柔骨鱼',s.moon?'月冕鮟鱇':'灯笼鱼','黑柔骨鱼','鳞足螺'].map((name,i)=>({name,y:i===4?283:46+i*53,v:(i%2?1:-1)*(90+12*i)}))
  const aided=!view&&!deep&&useBait(),width=(voyage().count<2?110:78)+(aided?25:0)
  if(aided)save()
- let hooked=false,pulling=true,tension=32,stamina=100,last=0,perfect=false,style='',hookAt=0
+ let greenAt=-9,hooked=false,pulling=true,tension=32,stamina=100,last=0,perfect=false,style='',hookAt=0
  function done(ok){
  finish=t;action.disabled=true;ready=false;hooked=false
  if(!ok)prize=null
@@ -24,7 +24,7 @@ function waterside(view=false,se=s.weather,w=weather()){
  function reel(){
  if(hooked){pulling=!pulling;return}
  if(!ready||finish)return
- if(Math.abs(x-goal)>width)return done(false)
+ if(Math.abs(x-goal)>width&&t-greenAt>.18)return done(false)
  perfect=Math.abs(x-goal)<=30
  prize=rollCatch()
  if(voyage().count<2)return done(true)
@@ -50,7 +50,10 @@ function waterside(view=false,se=s.weather,w=weather()){
  g.fillStyle='#032239dd';g.fillRect(240,95,640,69);g.font='bold 24px sans-serif';g.textAlign='center';g.fillStyle='white'
  g.fillText('张力 '+Math.round(tension)+'%   ·   体力 '+Math.ceil(stamina)+'%   ·   '+(pulling?(tension>65?'立即点水面松线':'变红前点水面松线'):(tension<42?'点水面继续收线':'等待张力下降')),560,138)
  }
- if(!view&&!deep)action.onclick=reel
+ if(!view&&!deep){
+ action.onpointerdown=ev=>{ev.preventDefault();reel()}
+ action.onclick=ev=>{if(!ev||ev.detail===0)reel()}
+ }
  if(!view)canvas.onpointerdown=e=>{
  if(!deep)return reel()
  if(arm)return
@@ -138,12 +141,13 @@ function waterside(view=false,se=s.weather,w=weather()){
  ellipse(bx,by,11,19,'#142539');ellipse(bx,by,9,17,'white');ellipse(bx,by-8,9,10,'#ff4822');line(bx,by-16,bx,by-31,'#fa4925',4)
  if(finish){
  splash(550,435,ret*1.9)
- if(prize){let id=art[prize.name],img=sheets[id>>4],size=90+140*ret;g.save();g.translate(bx,by+52);g.rotate(sin(ret*18)*.28);if(img.naturalWidth)g.drawImage(img,...rect(id),-size/2,-size/2,size,size);g.restore()}
- if(ret===1){result(!!prize,undefined,prize,perfect);return true}
+ if(prize)landSprite(g,prize,bx,by,ret)
+ if(ret===1&&t-finish>=1.36){result(!!prize,undefined,prize,perfect);return true}
  }
  if(hooked){struggle();return}
  if(ready){
- x=260+240*sin((t-1.85)*(voyage().count<2?1.35:1.65))
+ x=260+240*sin((t-1.85)*(voyage().count<2?1.05:1.45))
+ if(Math.abs(x-goal)<=width)greenAt=t
  const cue=Math.abs(x-goal)<=width?'现在提竿':'等待绿区'
  if(action.textContent!==cue)action.textContent=cue
  }

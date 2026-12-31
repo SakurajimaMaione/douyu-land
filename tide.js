@@ -90,7 +90,7 @@ function port(msg=''){
 function purchaseBait(){if(bait()>9||s.money<9)return port('金币不足或香饵库存将超过 12');voyage().bait=bait()+3;s.money-=9;port('已购入，可在钓点选择使用')}
 function tickets(){const l=voyage(),n=s.bag.filter(f=>f.display).length;if(!n||l.ticket)return port('请先将伙伴放入水族馆');l.ticket=true;s.money+=n*2;port('门票收入 +'+n*2)}
 function prizeDay(){const l=voyage();if(!l.trophy&&l.race>=80){l.trophy=true;s.money+=15}port()}
-function protectedFish(f){return s.team.includes(f.id)||f.display||f.evo||f.lv>1||f.xp>0||f.r===2}
+function protectedFish(f){return f.relic||s.team.includes(f.id)||f.display||f.evo||f.lv>1||f.xp>0||f.r===2}
 function depot(){
  panel('收购站 · '+s.money+' 金币','<p>仅收购未培养的普通、史诗伙伴。队员、展品、传说与已培养伙伴受保护。</p>'+btn('整理鱼箱','box()')+btn('鱼箱扩容','shop()')+btn('回渔港','port()')+s.bag.map(f=>'<div class=row>'+f.name+'　'+f.size+' cm'+(protectedFish(f)?'已保护':btn('出售 · '+price(f),'tradeIn('+f.id+')'))+'</div>').join(''))
 }
@@ -104,9 +104,12 @@ function eventPage(){
  const e=voyage().event
  if(!e)return port()
  const story=['金色鱼群逆着晨光越过浅滩，水草间挂着一只旧渔篓。','湖面忽然平静，沉船的桅杆和鱼群一起浮出水面。','芦苇间亮起成片萤火，水下的虾群正向岸边聚集。','泉眼涌出暖流，一群幼鱼正在浮木下躲避急流。','极光掠过裂开的冰面，蓝光下浮出一枚冰封的漂流瓶。','火山灰落入水中，发红的浮石下藏着逃离热流的虾群。','鲸尾掀起白浪，成群的小鱼把一只货箱推到船边。','声呐响了三次。巨大的黑影从潜艇底部掠过，海床上露出一处残骸。','退潮的礁石上显出巨爪的印迹，潮池里闪着金光。','流星坠入云湖，银色鱼群在涟漪间围成圆环。','浮标正在发出断续的信号，一群机械鱼在原地打转。','沙暴过后泉水上涨，鱼群正游向沙丘间的新河道。']
- panel(zones[e.zone]+' · '+e.title,'<div class="lakecard wonder" style="background-image:url(shore'+(e.zone>>2)+'.jpg);background-position:'+(e.zone%2*100)+'% '+(e.zone%4>1?100:0)+'%"></div><p>'+story[e.zone]+'</p>'+btn('跟踪观测 · 15 XP 和 3 原料','choose(true)')+btn('打捞物资 · 18 金币和 1 香饵','choose(false)','gold')+'<p>只能选一次。关闭后可从渔港继续。香饵最多储存 12 份。</p>')
+ const [title,guide,target]=episodes[e.zone],full=s.bag.length>=(s.g[4]?40:4)
+ const card='<div class="lakecard wonder" style="background-image:url(shore'+(e.zone>>2)+'.jpg);background-position:'+(e.zone%2*100)+'% '+(e.zone%4>1?100:0)+'%">'+fish({name:target})+'</div>'
+ if(e.won)return panel('捕获成功 · '+target,card+'<p>三选一 · 史诗伙伴自带奇遇印记，关闭后保留领取资格。</p>'+btn(full?'鱼箱已满 · 先整理':'收留 '+target,full?'box()':'collectQuest()','gold')+btn('观测 · 15 XP 和 3 原料','choose(true)')+btn('打捞 · 18 金币和 1 香饵','choose(false)'))
+ panel(zones[e.zone]+' · '+e.title,card+'<p>'+story[e.zone]+'</p><b>'+guide+'</b><p>36 秒 · 可重试 · 不耗钓具和香饵</p>'+btn('开始捕捉 · '+target,'runQuest()','gold')+btn('暂回渔港','port()'))
 }
-function choose(v){resolveEvent(v);port(v?'观测完成 · 经验 +15，原料 +3':'打捞完成 · 金币 +18，香饵已补给')}
+function choose(v){if(!voyage().event?.won)return;resolveEvent(v);port(v?'观测完成 · 经验 +15，原料 +3':'打捞完成 · 金币 +18，香饵已补给')}
 function journal(){
  const l=voyage()
  panel(levelLine(),btn('新手指南','guide()')+btn('渔港委托','port()','gold')+btn('重温开场','home();opening(true)')+'<p>每次成功 +10 XP，高级水域另 +3，精准收竿再 +2。每 30 XP 升级。<br>史诗 +6 金币，传说 +12，首次点亮 +8，亲手点亮地区最后一种 +25。<br>青溪河可免费借用钓具。奇遇记录 · '+(l.records.join(' / ')||'再成功捕获 '+Math.max(0,l.next-l.count)+' 次')+'</p>'+zones.map((x,i)=>'<div class=row>'+x+'　'+roster[i].filter(n=>s.dex[n]).length+'/'+roster[i].length+'<b>'+(gate(i)||'基础收益 '+pay(i)+' 金币')+'</b>'+btn(gate(i)?'查看':'出发','spot('+i+')')+'</div>').join(''))
@@ -119,7 +122,7 @@ function result(ok,target,prize,perfect=false){
  if(!ok)return panel('鱼游走了','<p>'+(z===7?'瞄准鱼头前方约一个身位。':'先点绿区提竿，再点水面切换收松。红区前松线，回到中间再收。')+'</p>'+btn('再试一次','spot('+z+')'))
  const before=rank();initFish(f)
  const a=learn(f,perfect);s.day++;register(s,f);if(s.team.length<3)s.team.push(f.id);s.bag.push(f)
- panel((before<rank()?'升级 · Lv.'+rank()+'　':'')+(perfect?'精准收竿':'捕获成功'),fish(f)+'<h2>'+desc(f)+' · '+f.size+' cm</h2><p>金币 +'+a.coins+'　经验 +'+a.xp+'　原料 +'+(2+f.r)+(a.first?'　首次发现':'')+(a.book?'　区域收集完成':'')+'</p>'+(voyage().event?btn('奇遇 · '+s.log.event.title,'eventPage()','gold'):'')+btn(notices(),'port()')+btn('继续捕捞','spot('+z+')')+btn('管理伙伴','manage(s.bag.length-1)'))
+ panel((before<rank()?'升级 · Lv.'+rank()+'　':'')+(perfect?'精准收竿':'捕获成功'),fish(f)+'<h2>'+desc(f)+' · '+f.size+' cm</h2><p>金币 +'+a.coins+'　经验 +'+a.xp+'　原料 +'+(2+f.r)+(a.first?'　首次发现':'')+(a.book?'　区域收集完成':'')+'</p>'+(voyage().event?btn('奇遇 · '+s.log.event.title,'eventPage()','gold'):'')+btn(notices(),'port()')+btn('继续捕捞','spot('+z+')',voyage().event?'':'gold')+btn('管理伙伴','manage(s.bag.length-1)'))
 }
 function opening(force=false){
  if(!force&&matchMedia('(prefers-reduced-motion: reduce)').matches)return
@@ -163,4 +166,34 @@ function opening(force=false){
  id=requestAnimationFrame(draw)
  }
  id=requestAnimationFrame(draw)
+}
+function runQuest(){
+ const e=voyage().event
+ if(!e||e.won)return eventPage()
+ home()
+ game.innerHTML='<canvas id="quest" width="1120" height="630"></canvas>'
+ const c=document.querySelector('#quest'),g=c.getContext('2d'),a=expedition(e.zone)
+ let last=performance.now(),stopped=false
+ function hit(ev,drag){
+ const b=c.getBoundingClientRect()
+ let x=(ev.clientX-b.left)/b.width,y=(ev.clientY-b.top)/b.height
+ if(matchMedia('(orientation:portrait)').matches)[x,y]=[y,1-x]
+ if(!drag&&x<.19&&y<.15){stopped=true;return eventPage()}
+ a.tap(1120*x,630*y,drag)
+ }
+ c.onpointerdown=ev=>hit(ev,false);c.onpointermove=ev=>{if(ev.buttons)hit(ev,true)}
+ function loop(now){
+ if(stopped||!c.isConnected)return
+ a.update(Math.min(.1,(now-last)/1000));last=now
+ drawQuest(g,a)
+ if(a.done<0)return panel(e.title+' · 暂未捕获','<p>'+episodes[e.zone][1]+'。本次没有消耗耐久或香饵。</p>'+btn('返回渔港','port()')+btn('再试一次','runQuest()','gold'))
+ if(a.done>0){e.won=true;save();return eventPage()}
+ frame=requestAnimationFrame(loop)
+ }
+ frame=requestAnimationFrame(loop)
+}
+function collectQuest(){
+ const e=voyage().event
+ if(!e||!e.won||s.bag.length>=(s.g[4]?40:4))return box()
+ const f=catchRelic(e);register(s,f);if(s.team.length<3)s.team.push(f.id);save();manage(s.bag.length-1)
 }

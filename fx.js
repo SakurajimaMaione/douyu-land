@@ -1,5 +1,5 @@
-function arena(f,enemy,hp,en,total,m,type,level){
- return '<div class=hud><div>'+desc(f)+'<br><progress value='+hp+' max='+stats(f).hp+'></progress> '+hp+'</div><b>×'+m+'</b><div>'+enemy.name+' · '+types[type]+' Lv.'+level+'<br><progress value='+en+' max='+total+'></progress> '+en+'</div></div><div class=arena><div class="actor ally">'+fish(f)+'</div><div class="actor rival">'+fish(enemy)+'</div><canvas width=1100 height=280></canvas></div>'
+function arena(f,enemy,hp,en,total,m,type,level,site){
+ return '<div class=hud><div>'+desc(f)+'<br><progress value='+hp+' max='+stats(f).hp+'></progress> '+hp+'</div><b>×'+m+'</b><div>'+enemy.name+' · '+types[type]+' Lv.'+level+'<br><progress value='+en+' max='+total+'></progress> '+en+'</div></div><div class=arena style="background-image:linear-gradient(#01304b55,#012441bf),url(shore'+(site>>2)+'.jpg);background-size:100% 100%,200% 200%;background-position:center,'+(site%2*100)+'% '+(site%4>1?100:0)+'%"><div class="actor ally">'+fish(f)+'</div><div class="actor rival">'+fish(enemy)+'</div><canvas width=1100 height=280></canvas></div>'
 }
 async function clash(a,f,skill,dmg,hurt,heavy,heal){
  const el=document.querySelector('.arena'),[left,right]=el.querySelectorAll('.actor'),c=el.querySelector('canvas'),g=c.getContext('2d')

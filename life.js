@@ -18,7 +18,7 @@ function rect(id){
 function fish(f){
  let name=f.name||roster[f.z][0],id=art[name]+(f.evo&&!(art[name]>=48&&art[name]<=54)?1:0)
  let [x,y,w,h]=rect(id),size=Math.max(w,h)
- return '<i class="sprite" role="img" aria-label="'+name+'" style="width:1em;height:1em"><i style="'+(id===54?'clip-path:polygon(10% 0,100% 0,100% 100%,0 100%,0 38%,10% 28%);':'')+'left:'+((size-w)/2/size*100)+'%;top:'+((size-h)/2/size*100)+'%;width:'+w/size*100+'%;height:'+h/size*100+'%;background-image:url(art'+(id>>4)+'.png);background-size:'+1254/w*100+'% '+1254/h*100+'%;background-position:'+x/(1254-w)*100+'% '+y/(1254-h)*100+'%"></i></i>'
+ return '<i class="sprite branch'+(f.branch||0)+'" role="img" aria-label="'+name+'" style="width:1em;height:1em"><i style="'+(id===54?'clip-path:polygon(10% 0,100% 0,100% 100%,0 100%,0 38%,10% 28%);':'')+'left:'+((size-w)/2/size*100)+'%;top:'+((size-h)/2/size*100)+'%;width:'+w/size*100+'%;height:'+h/size*100+'%;background-image:url(art'+(id>>4)+'.png);background-size:'+1254/w*100+'% '+1254/h*100+'%;background-position:'+x/(1254-w)*100+'% '+y/(1254-h)*100+'%"></i></i>'
 }
 function atlas(zone=-1){
  panel('水生图鉴 · '+Object.keys(s.dex).length+' / '+catalog.length,btn('水族馆','tank()')+btn('气象台','forecast()')+'<p>点立绘查看进化对照和栖息地。✓ 已发现</p>'+roster.map((row,i)=>'<div class="row biome" id="zone'+i+'"><div><b>'+zones[i]+' · '+types[elements[i]]+'</b><small>'+habitats[i]+'</small>'+btn(sky[bonus.findIndex(a=>a.includes(i))]+' · 前往','spot('+i+')')+'</div><div>'+row.map(n=>btn(fish({name:n})+'<br>'+(s.dex[n]?'✓ ':'')+n,'preview('+catalog.indexOf(n)+')','portrait')).join('')+'</div></div>').join(''))
@@ -28,10 +28,12 @@ function preview(k){
  let n=catalog[k],z=roster.findIndex(a=>a.includes(n)),fixed=z>=8&&z<=10
  panel(n+' · '+types[elements[z]],'<div class=compare><div>'+fish({name:n})+'<br>'+(fixed?'特殊种 · 固定形态':'初始形态')+'</div>'+(fixed?'':'<b>→</b><div>'+fish({name:n,evo:true})+'<br>潮灵形态</div>')+'</div><p>'+zones[z]+'　'+(bio[n]||habitats[z])+'<br>'+(s.dex[n]?'最大记录 '+s.dex[n]+' cm':'尚未发现')+'</p>'+btn('返回图鉴','atlas('+z+')')+btn('前往捕捉','spot('+z+')','gold'))
 }
-function evolve(i){
- let f=s.bag[i];if(f.evo||f.lv<5||s.money<40)return
- s.money-=40;f.evo=true
- panel('进化成功 · '+f.name,'<div class="compare evolved">'+fish(f)+'</div><p>潮灵形态　生命 +18　攻击 +8</p>'+btn('返回伙伴','manage('+i+')'))
+function evolve(i,b){
+ const f=s.bag[i]
+ if(!f||f.evo||f.lv<5||s.money<40||[8,9,10].includes(f.z))return
+ if(![1,2].includes(b))return panel('进化分支 · '+f.name,'<div class=paths>'+[1,2].map(k=>'<div>'+fish({...f,evo:true,branch:k})+'<h2>'+(k===1?'烈潮':'守礁')+'</h2><p>'+(k===1?'攻击 +11　生命 +10':'攻击 +4　生命 +32')+'</p>'+btn('确认进化 · 40 金币','evolve('+i+','+k+')','gold')+'</div>').join('')+'</div><p>只能选择一次，保留被动与等级。</p>')
+ s.money-=40;f.evo=true;f.branch=b
+ panel('进化成功 · '+desc(f),'<div class="compare evolved">'+fish(f)+'</div><p>'+passiveDetail(f)+'</p>'+btn('返回伙伴','manage('+i+')'))
 }
 function deepDraw(g,school,t,hit,u,v){
  school.forEach((f,i)=>{

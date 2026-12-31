@@ -11,11 +11,11 @@ footer button{padding:.65em 1.15em}
 .tank svg{width:7em;filter:drop-shadow(0 .5em .3em #00344a)}
 @keyframes swim{from{left:82%}to{left:0}}
 .pin{z-index:1}section{z-index:3}footer{z-index:2}
-</style><link rel="stylesheet" href="tide.css"><main id="game"></main>
+</style><link rel="stylesheet" href="tide.css?v=voyage3"><main id="game"></main>
 <script>
 async function wide(){try{await document.documentElement.requestFullscreen();await screen.orientation.lock('landscape')}catch{}}
 const zones=['青溪河','镜湖','云泽湿地','雪山温泉','冰川钓洞','熔岩口','远海','深海','古龙秘境','仙境','实验池','绿洲湖'],pos=[[45,58],[56,43],[71,32],[37,32],[13,20],[88,22],[65,80],[90,75],[16,72],[57,16],[76,52],[24,84]],species=['亚洲 · 鲤鱼 白鲟','北美洲 · 大口黑鲈 匙吻鲟','南美洲 · 食人鱼 巨骨舌鱼','欧洲 · 褐鳟 白斑狗鱼','南极洲 · 冰鱼 南极犬牙鱼','火山 · 火鳍鲷 熔甲鲶','大洋洲 · 澳洲鲑 蓝鳍金枪鱼','深海 · 灯笼鱼 月冕鮟鱇','秘境 · 岩龙 古龙王','天穹 · 云鲲 星河鲲','工坊 · 铜鳍 零号机','非洲 · 尼罗罗非鱼 尼罗鲈'],gear=['鱼竿','鱼钩','鱼线','浮漂','鱼箱','船','潜艇'],cost=[20,10,12,8,60,95,160],tier=[1,1,1,2,2,3,2,0,3,3,3,1],skills=['回春','裂浪','冰封','雷击'],key='douyu01'
-</script><script src="harbor.js"></script><script>
+</script><script src="harbor.js?v=voyage3"></script><script>
 function btn(t,a,c=''){return '<button class="'+c+'" onclick="'+a+'">'+t+'</button>'}
 function home(){
 cancelAnimationFrame(frame)
@@ -24,9 +24,9 @@ resetSeason(season)
 let days=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),q*3,1))/86400000)
 s.weather=(s.week?Math.min(3,Math.floor((d.getDate()-1)/7)):Math.floor(days/3)%4)
 save()
-game.innerHTML='<header><strong>斗鱼大陆</strong> 万潮群岛 <div></div>'+btn(names[world.id],'captains()')+btn(sky[weather()],'forecast()')+' <div style="flex:1"></div>'+btn(season+' · '+'春夏秋冬'[s.weather]+' ⚙','settings()')+'<span>🪙 '+s.money+'</span>'+btn('⛶','wide()')+'</header>'+zones.map(pin).join('')+'<footer>'+btn('Lv.'+rank()+' 航海志','journal()')+btn('图鉴','atlas()')+btn(notices(),'port()',notices()==='渔港'?'':'gold')+btn('鱼箱 '+s.bag.length,'box()')+btn('水族馆','tank()')+btn('格斗之路  '+s.wins.slice(0,6).filter(x=>x===2).length+'/6','league()')+'</footer>'
+game.innerHTML='<header><strong>斗鱼大陆</strong> 万潮群岛 <div></div>'+btn(names[world.id],'captains()')+btn(sky[weather()],'forecast()')+' <div style="flex:1"></div>'+btn(season+' · '+'春夏秋冬'[s.weather]+' ⚙','settings()')+'<span>🪙 '+s.money+'</span>'+btn('⛶','wide()')+'</header>'+zones.map(pin).join('')+'<footer>'+btn('Lv.'+rank()+' 航海志','journal()')+btn('图鉴','atlas()')+btn(notices(),'port()',notices()==='渔港'?'':'gold')+btn('鱼箱 '+s.bag.length,'box()')+btn('水族馆','tank()')+btn('格斗之路  '+s.wins.slice(0,6).filter(x=>x===2).length+'/6','league()')+'</footer>';gild()
 }
-function panel(title,body){home();for(const el of game.children)el.inert=true;game.insertAdjacentHTML('beforeend','<section><article><button style="float:right" onclick="home()">×</button><h2>'+title+'</h2>'+body+'</article></section>')}
+function panel(title,body){home();for(const el of game.children)el.inert=true;game.insertAdjacentHTML('beforeend','<section><article><button aria-label="关闭" class="close" style="float:right" onclick="home()">×</button><h2>'+title+'</h2>'+body+'</article></section>')}
 function settings(){panel('赛季设置','<p>每个自然季度重置赛事与徽章，保留鱼箱和物资。<br>钓点按春夏秋冬依次获得史诗概率加成。<br>每月轮换时，第 22 日起为冬季。</p>'+btn('每三天换季','s.week=false;settings()',!s.week?'gold':'')+btn('每月按周换季','s.week=true;settings()',s.week?'gold':''))}
 function guide(){panel('第一条伙伴鱼','<p>点击顶部船长名可切换存档，点天气可休息。<br>① 点钓点可免费四季观景。抛竿后等咬钩，白线入绿区提竿。前两只自动收线，之后点击切换收线和松线，避免张力过高。<br>② 鱼箱 → 管理可编队、进化、展示或出售。渔获自动获得金币与原料。制作饲料，在鱼箱喂养、出战。<br>③ 留意对手蓄力，防守后反击。集齐六枚徽章，挑战全国赛。<br>④ 升级整套钓具探索外岛。潜艇机械臂需要预判鱼的游向。</p>'+btn('去青溪河','spot(0)','gold'))}
 function shop(){panel('渔具商店 · 🪙 '+s.money,gear.map((x,i)=>{let n=s.g[i],p=i<4?cost[i]*(n<3?n+1:1):cost[i];return '<div class=row>'+x+'　'+(i<4?'Lv.'+n+' · 剩 '+s.uses[i]+' 次':n?'已拥有':'未购买')+'<div>'+(i<4&&s.uses[i]<12?btn('补满 '+cost[i],'buy('+i+',true)'):'')+(i>=4&&n?'':btn((i<4?n<3?'升级 ':'补满 ':'购买 ')+p,'buy('+i+',false)','gold'))+'</div></div>'}).join('')+btn('返回钓点','spot('+z+')'))}
@@ -44,6 +44,7 @@ else if(newLife[z].length&&f.name!=='晨光锦鲤'){
 return f}
 function craft(i=-1){let f=s.bag[i];panel('饲料工坊 · 原料 '+s.mat,'<p>'+(f?desc(f)+'　经验 '+f.xp+'/10':'从鱼箱选择伙伴进行喂养')+'</p>'+[5,13,28].map((n,j)=>'<div class=row>'+['基础','精制','特级'][j]+'饲料 × '+s.feed[j]+'　经验 +'+n+'<div>'+(s.mat>=2**j?btn('制作 · '+2**j+' 原料','s.mat-='+2**j+';s.feed['+j+']++;craft('+i+')'):'原料不足')+(f&&s.feed[j]?btn('喂养','feed('+i+','+j+','+n+')','gold'):'')+'</div></div>').join('')+(f?btn('返回伙伴','manage('+i+')'):'')+btn('鱼箱','box()'))}
 function feed(i,j,n){let f=s.bag[i];s.feed[j]--;f.xp+=n;f.lv+=Math.floor(f.xp/10);f.xp%=10;craft(i)}
-</script><script src="shore.js"></script><script src="life.js"></script><script src="fx.js"></script><script src="battle.js"></script><script src="tide.js"></script><script>home();opening()</script></html>
+</script><script src="episodes.js?v=voyage3"></script><script src="shore.js?v=voyage3"></script><script src="life.js?v=voyage3"></script><script src="fx.js?v=voyage3"></script><script src="battle.js?v=voyage3"></script><script src="tide.js?v=voyage3"></script><script>home();opening()</script></html>
+
 
 
